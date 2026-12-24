@@ -1,0 +1,26 @@
+name: Idea or better wording
+description: A wish, a missing command in the locking rules, or a correction of a translation.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is missing or wrong today?
+      description: "For a translation: the language, the text on the display and what it should say."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like instead?
+      description: If the display should allow a new command, also say what is the worst it can do.
+    validations:
+      required: true
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to work on it?
+      options:
+        - "Yes"
+        - "No"
+    validations:
+      required: true

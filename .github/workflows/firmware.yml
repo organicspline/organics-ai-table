@@ -1,0 +1,131 @@
+# Builds the firmware for a version tag and, when all tests are green, puts it into a draft release. A person checks the draft
+# and publishes it, see docs/maintaining.md. Started by hand it only builds, to try it out.
+name: Firmware
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: firmware-${{ github.ref }}
+defaults:
+  run:
+    shell: bash
+jobs:
+  # The same checks as for main, for exactly the commit of the tag.
+  test:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/test.yml
+
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag is the version in package.json
+        if: github.event_name == 'push'
+        run: |
+          version="$(python3 -c 'import json; print(json.load(open("package.json"))["version"])')"
+          if [ "$GITHUB_REF" != "refs/tags/v$version" ]; then
+            echo "The tag does not fit version $version in package.json."
+            exit 1
+          fi
+      # The image has 5.1 GB compressed, and GitHub promises only 14 GB. With "container:" it would be loaded before any step.
+      - name: Make room for the image of ESP-IDF
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android
+          df -h /
+      # With the user of the runner, so that the files belong to it. build.sh stops if the finished file contains a path of this computer.
+      # The license of the C library lies in ESP-IDF, and a release has to bring it along.
+      - name: Build one image
+        env:
+          IMAGE: espressif/idf@sha256:a9231d0697ab8f7517cc072e93b7c83e04907bfbfba80b6440d7dbbf90665cf2 # v5.5.5
+        run: |
+          mkdir release
+          docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp --volume "$PWD:/project" --workdir /project "$IMAGE" \
+            bash -ec 'firmware/build.sh image; cp "$IDF_PATH/components/newlib/COPYING.NEWLIB" release/'
+          df -h /
+      - name: No Wi-Fi, Bluetooth or network part was built
+        run: |
+          python3 - <<'PY'
+          import json, re
+          parts = json.load(open("firmware/build/public/project_description.json"))["build_components"]
+          assert "main" in parts and len(parts) > 20, "no list of parts"
+          radio = [p for p in parts if re.match(r"(esp_wifi|esp_phy|esp_netif|esp_eth|esp_http|esp_https|esp-tls|esp_coex|bt$|lwip|wpa_supplicant|mqtt|openthread|ieee802154|tcp_transport)", p)]
+          assert not radio, radio
+          print(len(parts), "parts, none for a network")
+          PY
+      - name: Collect the files of the release
+        run: |
+          grep -q 'Red Hat' release/COPYING.NEWLIB
+          cp firmware/build/public/organics-ai-table.bin LICENSE NOTICE THIRD_PARTY_NOTICES.md release/
+          # The fonts are part of the firmware, and their license has to come along too.
+          tail -n +1 firmware/main/fonts/*-OFL.txt > release/FONT_LICENSES.txt
+          cd release
+          sha256sum organics-ai-table.bin > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firmware
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
+
+  # The only job that may write. It runs no code of this repository.
+  release:
+    needs: [test, build]
+    # GitHub Free attests builds of public repositories only. Without the proof there is no release.
+    if: github.event_name == 'push' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the release
+      id-token: write # sign the attestation
+      attestations: write # store the attestation
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: firmware
+          path: release
+      - name: Check the checksum
+        run: cd release && sha256sum --strict -c SHA256SUMS
+      # GitHub allows several drafts for one tag, and the tag may have moved since the build.
+      - name: Check the tag and earlier drafts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          now="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF" --jq .sha)"
+          if [ "$now" != "$GITHUB_SHA" ]; then
+            echo "The tag now points to $now, but this file was built from $GITHUB_SHA."
+            exit 1
+          fi
+          known="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')"
+          if grep -qxF -- "$GITHUB_REF_NAME" <<< "$known"; then
+            echo "There already is a release or a draft for $GITHUB_REF_NAME. Delete the draft first if you want a new one."
+            exit 1
+          fi
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/organics-ai-table.bin
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Firmware for the Waveshare ESP32-S3-Touch-LCD-4.3C, built by GitHub from this tag with ESP-IDF v5.5.5."
+            echo
+            echo "Check where the file comes from:"
+            echo
+            echo '```'
+            echo "gh attestation verify organics-ai-table.bin --repo $GITHUB_REPOSITORY --source-ref $GITHUB_REF"
+            echo "shasum -a 256 -c SHA256SUMS"
+            echo '```'
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "Organics AI Table $GITHUB_REF_NAME" --notes-file notes.md \
+            release/organics-ai-table.bin release/SHA256SUMS release/LICENSE release/NOTICE \
+            release/THIRD_PARTY_NOTICES.md release/COPYING.NEWLIB release/FONT_LICENSES.txt

@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.16)
+# Drivers and LVGL 9.2.0 come from Waveshare, see tools/fetch-vendor.sh.
+if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/.vendor/components")
+  message(FATAL_ERROR "Please build with build.sh")
+endif()
+set(EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/.vendor/components")
+set(COMPONENTS main)
+# From package.json and not from git, so the same source gives the same file everywhere.
+file(READ "${CMAKE_CURRENT_LIST_DIR}/../package.json" package)
+if(NOT package MATCHES "\"version\": \"([0-9A-Za-z.+-]+)\"")
+  message(FATAL_ERROR "No version in package.json")
+endif()
+set(PROJECT_VER "${CMAKE_MATCH_1}")
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(organics_table)

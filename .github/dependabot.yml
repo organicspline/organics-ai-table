@@ -1,0 +1,12 @@
+# Keeps the pinned actions up to date. It does not see the ESP-IDF image in firmware.yml, gitleaks and cJSON in test.yml.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7 # a bad release is often found in the first days
+    groups:
+      actions:
+        patterns: ["*"]

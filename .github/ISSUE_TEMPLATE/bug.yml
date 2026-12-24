@@ -1,0 +1,43 @@
+name: Something does not work
+description: The display, the app, a command or a text does something wrong.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a hobby project without promised support. A clear report still helps.
+        A security problem, for example a command that should be locked but can be approved, belongs into the [private form](https://github.com/organicspline/organics-ai-table/security/advisories/new).
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: Steps that show it again help most. Only use harmless commands to try it.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of doctor
+      description: "`node bridge/table.mjs doctor` changes nothing. Replace the serial number of your display, folder names with your name in them and names of computers before you paste it."
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: This project (version or commit), macOS, T3 Code, and whether you built the firmware yourself.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Last lines of the log
+      description: "`tail -n 20 ~/Library/Logs/organics-ai-table.log`. Replace names of computers and folders."
+      render: text
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send it
+      options:
+        - label: I looked for names, serial numbers, addresses, access tokens and project titles in text and pictures, and removed them.
+          required: true

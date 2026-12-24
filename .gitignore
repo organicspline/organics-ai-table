@@ -1,0 +1,11 @@
+node_modules/
+build/
+dist/
+managed_components/
+firmware/.vendor*/
+sdkconfig
+sdkconfig.old
+__pycache__/
+.env*
+*.log
+.DS_Store

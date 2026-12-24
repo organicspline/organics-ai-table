@@ -1,0 +1,11 @@
+{
+  "page.unreadable": "not recognisable",
+  "presets.2.text": "Summarise where things stand in at most five short sentences: What is done, what is open, what do you need from me? Change nothing while doing so.",
+  "board.no_mac.playful": "Hello? I can't hear the Mac any more",
+  "board.look_colors": "Colours",
+  "flash.loading_tool": "Downloading esptool 5.7.0, the flash program of Espressif (GPL licence), from {url}\nIt stays in {folder}",
+  "demo.2.title": "Choose colours for the home page",
+  "demo.6.title": "Export cancelled",
+  "setup.speech_offer": "Speech recognition (optional): It lets you speak to agents, the sound stays on this Mac. Missing: {list}.\nWhat you would install yourself for it:\n- mlx-whisper from pypi.org, about 170 MB to download with all its parts, MIT licence (the parts have licences of their own)\n- the Whisper model {model} from huggingface.co, 1.6 GB. The page of the converted model names no licence. The original by OpenAI, whisper-large-v3-turbo, is under the MIT licence\n- ffmpeg and uv through Homebrew, ffmpeg under the GPL licence, uv under the Apache or MIT licence\nsetup downloads none of this, because there are no fixed checksums for all parts. The commands fix the Python packages to one version and their parts to a date. Homebrew and the model always give the newest state.",
+  "demo.how": "To practise, tap \"{project}\" on the display and hold \"{button}\". End with Ctrl+C."
+}

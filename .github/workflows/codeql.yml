@@ -1,0 +1,69 @@
+# Lets CodeQL look for security holes in the code and in the workflows. For private repositories GitHub wants a paid license,
+# so there it does nothing.
+name: CodeQL
+on:
+  push:
+    branches: [main]
+  pull_request:
+  public: # the repository has just become public
+  schedule:
+    - cron: "23 4 * * 1" # Mondays, UTC
+permissions:
+  contents: read
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    shell: bash
+jobs:
+  # Asks GitHub, because the data of a scheduled run may not say whether the repository is public.
+  visibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      value: ${{ steps.ask.outputs.value }}
+    steps:
+      - id: ask
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          value="$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)"
+          echo "The repository is $value"
+          echo "value=$value" >> "$GITHUB_OUTPUT"
+
+  analyze:
+    needs: visibility
+    if: needs.visibility.outputs.value == 'public'
+    name: Analyze ${{ matrix.language }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write # store the results
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { language: actions, build-mode: none, runner: ubuntu-24.04 }
+          - { language: javascript-typescript, build-mode: none, runner: ubuntu-24.04 }
+          - { language: python, build-mode: none, runner: ubuntu-24.04 }
+          - { language: c-cpp, build-mode: none, runner: ubuntu-24.04 } # the firmware, without ESP-IDF
+          - { language: swift, build-mode: manual, runner: macos-26 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+      # As in app-macos/build-app.sh. A link instead of a copy, so that the results name guard.swift.
+      - name: Build the Swift part
+        if: matrix.language == 'swift'
+        run: |
+          ln -s "$PWD/app-macos/guard.swift" "$RUNNER_TEMP/main.swift"
+          xcrun swiftc -o "$RUNNER_TEMP/guard" "$RUNNER_TEMP/main.swift" app-macos/lock-state.swift
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}

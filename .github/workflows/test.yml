@@ -1,0 +1,69 @@
+# Runs all tests, builds the Mac app and looks for secrets. It has no secrets itself, so pull requests from forks may run it.
+# In a private repository Mac runners cost money, so there it only runs when someone starts it by hand.
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  public: # the repository has just become public
+  workflow_dispatch:
+  workflow_call: # firmware.yml, before a release
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    shell: bash
+jobs:
+  test:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: macos-26 # arm64
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the search for secrets reads the whole history
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24 # the oldest version that is supported
+          package-manager-cache: false
+      - name: Install gitleaks
+        env:
+          VERSION: 8.30.1
+          SHA256: b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5
+        run: |
+          file="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -fsSL --retry 3 -o "$file" "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION/gitleaks_${VERSION}_darwin_arm64.tar.gz"
+          echo "$SHA256  $file" | shasum -a 256 -c -
+          mkdir "$RUNNER_TEMP/bin"
+          tar -xzf "$file" -C "$RUNNER_TEMP/bin" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Look for secrets in the whole history
+        run: node tools/secret-scan.mjs
+      # The tests of the firmware compile it for the Mac. They need LVGL and the JSON parser of ESP-IDF v5.5.5, not ESP-IDF itself.
+      - name: Fetch LVGL and cJSON
+        env:
+          CJSON: b2890c8d76bbb64e710585ebc0a917196b9c67e7 # the commit that ESP-IDF v5.5.5 uses
+        run: |
+          firmware/tools/fetch-vendor.sh
+          idf="$RUNNER_TEMP/idf"
+          git init -q "$idf/components/json/cJSON"
+          cd "$idf/components/json/cJSON"
+          git fetch -q --depth 1 https://github.com/DaveGamble/cJSON.git "$CJSON"
+          git checkout -q "$CJSON"
+          echo "IDF_PATH=$idf" >> "$GITHUB_ENV"
+      # Without ffmpeg one test does not compare figures.gif. The runner has none, and Homebrew would install an unpinned one.
+      # The pictures of the same figures are compared, and gallery.mjs makes the GIF together with them.
+      - name: Run all tests
+        run: node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=tap --test-reporter-destination="$RUNNER_TEMP/tests.tap"
+      - name: No test was skipped
+        run: |
+          grep -E '# SKIP' "$RUNNER_TEMP/tests.tap" || true
+          grep -qx '# skipped 0' "$RUNNER_TEMP/tests.tap"
+      - name: Build the Mac app
+        run: |
+          app-macos/build-app.sh "$RUNNER_TEMP/app"
+          codesign --verify --deep --strict "$RUNNER_TEMP/app/AI Table.app"
