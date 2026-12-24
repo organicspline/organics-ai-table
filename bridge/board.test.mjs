@@ -61,7 +61,7 @@ test("another bridge or demo is recognised, other programs and this one are not"
     other.kill();
   }
   // flash looks for others while its own command line fits the pattern, also when a shell started it.
-  const self = `import { displayRuns } from ${JSON.stringify(new URL("board.mjs", import.meta.url).href)}; console.log(await displayRuns(process.argv[1]));`;
+  const self = `import { displayRuns } from ${JSON.stringify(new URL("board.mjs", import.meta.url).href)}; console.log(String(await displayRuns(process.argv[1])));`;
   const ask = (command, args) => execFileSync(command, args, { encoding: "utf8" }).trim();
   const alone = `self-${process.pid}-${Date.now()}`;
   assert.equal(ask(process.execPath, ["--input-type=module", "-e", self, alone]), "false");
