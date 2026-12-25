@@ -104,8 +104,7 @@ What helps:
 - **Apple's Command Line Tools**, for `git` and to build the small app with the display lock: `xcode-select --install`
 - Optional: Tailscale for other computers. For speech an Apple chip, Homebrew and about 3 GB of space.
 
-<!-- release -->
-**There is no finished firmware to download yet.** Until the first release you have to build it yourself with ESP-IDF. [docs/firmware.md](docs/firmware.md) shows how. For that you also need [Homebrew](https://brew.sh), several GB of space and some time. Afterwards you do not need ESP-IDF any more.
+The finished firmware is loaded from the [releases](https://github.com/organicspline/organics-ai-table/releases) of this project and checked with a fixed checksum. If you would rather build it yourself, see [docs/firmware.md](docs/firmware.md#building-it-yourself).
 
 ## Set it up with your agent
 
@@ -129,12 +128,10 @@ Short version. Every step with its output and what to do if it fails: [docs/inst
    node bridge/table.mjs doctor
    ```
 
-2. Install ESP-IDF first and set `IDF_PATH`, see [docs/firmware.md](docs/firmware.md#building-it-yourself). Then connect the display, build the firmware and write it. Writing takes about 2 to 3 minutes, most of it for a backup of what was on it.
+2. Connect the display and write the firmware. The command loads it, makes a backup of what was on the display and asks before it writes. That takes about 2 to 3 minutes, most of it for the backup.
 
-   <!-- release -->
    ```sh
-   firmware/build.sh image
-   node bridge/table.mjs flash --image firmware/build/public/organics-ai-table.bin
+   node bridge/table.mjs flash
    ```
 
 3. Try it with made-up agents. T3 Code is not involved, and nothing runs. End it with Ctrl+C.

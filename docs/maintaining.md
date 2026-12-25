@@ -53,12 +53,7 @@ GitHub switches off the Monday run after 60 days without activity in the reposit
    Then try exactly this file on a display: `node bridge/table.mjs flash --image <file>`
 5. Publish the draft. Before that nobody else can load the files.
 6. Put the release into `firmware/release.json`: `version` without the "v", `url` of `organics-ai-table.bin` in the release, `sha256` from `SHA256SUMS`. `protocol` has to match `PROTOCOL` in `bridge/lock.mjs`.
-7. Add the same address to [network.md](network.md), a test asks for it. For the first release also change every place that this finds, and remove the marks:
-
-   ```sh
-   grep -rn '<!-- release -->' --include='*.md' .
-   ```
-
-8. Merge that to `main`. Until then `table.mjs flash` without a file still says that there is no release, or loads the one before.
+7. Add the same address to [network.md](network.md), a test asks for it.
+8. Merge that to `main`. Until then `table.mjs flash` without a file still loads the one before.
 
 If something is wrong with a draft, delete the draft. If it is already published, leave it and make a new version.

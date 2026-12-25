@@ -106,8 +106,7 @@ Was hilft:
 - **Apples Command Line Tools** (Befehlszeilen-Werkzeuge), für `git` und um die kleine App mit der Display-Sperre zu bauen: `xcode-select --install`
 - Freiwillig: Tailscale für andere Rechner. Zum Sprechen ein Apple-Chip, Homebrew und etwa 3 GB Platz.
 
-<!-- release -->
-**Eine fertige Firmware zum Herunterladen gibt es noch nicht.** Bis zur ersten Veröffentlichung musst du sie mit ESP-IDF selbst bauen. Wie das geht, steht in [docs/firmware.md](docs/firmware.md). Dafür brauchst du auch [Homebrew](https://brew.sh), mehrere GB Platz und etwas Zeit. Danach brauchst du ESP-IDF nicht mehr.
+Die fertige Firmware kommt aus den [Veröffentlichungen](https://github.com/organicspline/organics-ai-table/releases) dieses Projekts und wird mit einer festen Prüfsumme geprüft. Wenn du sie lieber selbst baust, steht der Weg in [docs/firmware.md](docs/firmware.md#building-it-yourself).
 
 ## Mit deinem Agenten einrichten
 
@@ -131,12 +130,10 @@ Die kurze Fassung. Jeder Schritt mit seiner Ausgabe und dem, was bei Fehlern hil
    node bridge/table.mjs doctor
    ```
 
-2. Installiere zuerst ESP-IDF und setze `IDF_PATH`, siehe [docs/firmware.md](docs/firmware.md#building-it-yourself). Schließ dann das Display an, bau die Firmware und schreib sie auf das Display. Das Schreiben dauert etwa 2 bis 3 Minuten, das meiste davon für eine Sicherung des bisherigen Inhalts.
+2. Schließ das Display an und schreib die Firmware darauf. Der Befehl lädt sie herunter, sichert den bisherigen Inhalt des Displays und fragt vor dem Schreiben. Das dauert etwa 2 bis 3 Minuten, das meiste davon für die Sicherung.
 
-   <!-- release -->
    ```sh
-   firmware/build.sh image
-   node bridge/table.mjs flash --image firmware/build/public/organics-ai-table.bin
+   node bridge/table.mjs flash
    ```
 
 3. Probier es mit erfundenen Agenten aus. T3 Code ist nicht beteiligt, und nichts wird ausgeführt. Beenden mit Ctrl+C.
