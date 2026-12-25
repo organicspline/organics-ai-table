@@ -58,8 +58,9 @@ static const layout_t LAYOUTS[LAYOUT_N] = {
 #define GLOW_US (20 * 1000000LL)    // how long the sleeping display glows when somebody new is waiting
 #define NOTE_US (3500 * 1000LL)
 #define DONE_US (2 * 1000000LL)     // how long the layer says that something has worked
-#define BLINK_US (60 * 1000000LL)   // asleep and somebody waits: one short light this often
-#define BLINK_ON_US (800 * 1000LL)
+#define BLINK_US (60 * 1000000LL)   // asleep and somebody waits: a few quick flashes this often
+#define BLINKS 3
+#define BLINK_ON_US (200 * 1000LL)  // each flash, and the pause after it
 
 #ifdef ORGANICS_DEBUG
 #define MINUTE_MS 1000   // test build: seconds instead of minutes
@@ -167,7 +168,7 @@ static lv_font_t *f_huge, *f_yes;   // yes: the button that confirms a question
 static lv_obj_t *s_ask_label, *s_snooze;
 static bool s_snoozed;   // no more blinking for those who wait right now
 static int64_t s_blink_us;   // next change of the light, 0 = no blinking
-static bool s_blink_on;
+static int s_blink_step;   // 0 = dark until the next flashes, odd = light on
 static int64_t s_ask_until;   // until then the display waits for the finger on the Mac
 static bool s_unconfirmed;   // asleep, but the Mac has not confirmed the lock yet
 static bool s_asleep;
@@ -1064,17 +1065,18 @@ static void on_snooze(lv_event_t *e)
 }
 static void on_result(lv_event_t *e) { close_result(); }
 
-static void blink(int64_t now)
+static void on_blink(lv_timer_t *timer)
 {
+    int64_t now = esp_timer_get_time();
     if (!s_asleep || !s_connected || !s_state->waiting || s_snoozed || s_ask_until || s_glow_us) {
-        if (s_blink_us && s_blink_on && s_asleep && !s_ask_until && !s_glow_us) IO_EXTENSION_Pwm_Output(LIGHT_SLEEP);
+        if (s_blink_us && s_blink_step % 2 && s_asleep && !s_ask_until && !s_glow_us) IO_EXTENSION_Pwm_Output(LIGHT_SLEEP);
         s_blink_us = 0;
         return;
     }
     if (s_blink_us && now < s_blink_us) return;
-    s_blink_on = s_blink_us && !s_blink_on;   // the first time it only starts to wait
-    IO_EXTENSION_Pwm_Output(s_blink_on ? LIGHT_ON : LIGHT_SLEEP);
-    s_blink_us = now + (s_blink_on ? BLINK_ON_US : BLINK_US);
+    s_blink_step = s_blink_us ? (s_blink_step + 1) % (2 * BLINKS) : 0;   // the first time it only starts to wait
+    IO_EXTENSION_Pwm_Output(s_blink_step % 2 ? LIGHT_ON : LIGHT_SLEEP);
+    s_blink_us = now + (s_blink_step ? BLINK_ON_US : BLINK_US);
 }
 
 static void on_tab(lv_event_t *e)
@@ -1114,7 +1116,6 @@ static void on_tick(lv_timer_t *timer)
         s_glow_us = 0;
         if (s_asleep && !s_ask_until) IO_EXTENSION_Pwm_Output(LIGHT_SLEEP);
     }
-    blink(now);
     if (s_result_us && now > s_result_us) close_result();
     if (s_note_us && now > s_note_us) {
         s_note_us = 0;
@@ -1532,6 +1533,7 @@ void ui_init(void)
     lv_obj_remove_flag(lv_screen_active(), LV_OBJ_FLAG_SCROLLABLE);
     build(NULL);
     lv_timer_create(on_tick, 400, NULL);
+    lv_timer_create(on_blink, 50, NULL);   // on_tick is too slow for quick flashes
 }
 
 void ui_set_state(const board_state_t *state)

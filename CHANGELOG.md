@@ -7,7 +7,7 @@ All notable changes for users. Versions follow [Semantic Versioning](https://sem
 - Declining and stopping all agents ask first, in a layer with an exclamation mark. To stop all, a tap on that question is enough, without holding.
 - What you did is confirmed in large letters for two seconds. If something did not work, that stays until you tap it.
 - "Not now" is called "Later" and also asks the agent to come back to it at the end.
-- While the display is locked and somebody waits, it lights up briefly once a minute. The button "Zz" turns that off until somebody new is waiting. It does not unlock anything.
+- While the display is locked and somebody waits, it flashes three times quickly every minute. The button "Zz" turns that off until somebody new is waiting. It does not unlock anything.
 
 The new layers need the new firmware. With the old one everything works as before.
 

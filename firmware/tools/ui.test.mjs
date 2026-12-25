@@ -104,14 +104,14 @@ each("what worked covers the display for 2 seconds, what failed until somebody t
   // Nothing of it is there after locking
   assert.ok(!has(big(2), list({ k: 1, a: [] })));
 });
-each("asleep the display lights up for somebody new and then blinks once a minute, until Zz or nobody waits", (layout) => {
+each("asleep the display lights up for somebody new and then blinks three times every minute, until Zz or nobody waits", (layout) => {
   const locked = (w) => list({ k: 1, w, a: [] });
   // Every second one line, as the Mac does it: the light and how often it went on.
-  const watch = (seconds, w) => Array.from({ length: seconds * 5 }, (_, i) => [...(i % 25 ? [] : [locked(w)]), "!wait 200", "!light"]);
+  const watch = (seconds, w) => Array.from({ length: seconds * 10 }, (_, i) => [...(i % 50 ? [] : [locked(w)]), "!wait 100", "!light"]);
   const flashes = (lines) => run([layout, lines]).filter((l) => l.startsWith("light ")).map((l) => l === "light 0").reduce((n, on, i, all) => n + (on && !all[i - 1]), 0);
   assert.equal(flashes([list({ w: 0 }), locked(0), watch(130, 0)]), 0);
   assert.equal(flashes([list({ w: 0 }), locked(0), watch(2, 0), watch(15, 1)]), 1); // somebody new
-  assert.equal(flashes([list({ w: 0 }), locked(0), watch(2, 0), watch(150, 1)]), 3); // and two reminders
+  assert.equal(flashes([list({ w: 0 }), locked(0), watch(2, 0), watch(150, 1)]), 7); // and two reminders of three flashes
   assert.equal(flashes([list({ w: 0 }), locked(0), watch(2, 0), watch(5, 1), "!tap Zz", watch(150, 1)]), 1);
   assert.deepEqual(sent(layout, list({ w: 0 }), locked(0), locked(1), "!wait 500", "!tap Zz"), sent(layout, list({ w: 0 }), locked(0), locked(1), "!wait 500")); // it unlocks nothing
   assert.equal(flashes([list({ w: 0 }), locked(0), watch(2, 0), watch(5, 1), "!tap Zz", watch(70, 1), watch(5, 2)]), 2); // the next one counts again
