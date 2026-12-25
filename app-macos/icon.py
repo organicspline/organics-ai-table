@@ -1,14 +1,39 @@
-# Draws icon.icns from the owl grid (16 x 16). Only needed after a change to the drawing: python3 icon.py (needs Pillow)
+# Draws icon.icns: six figures of the display, one from each set, on tiles in the colors Cyber.
+# Only needed after a change to the figures or to this file: python3 icon.py (needs Pillow)
 from pathlib import Path
 from PIL import Image, ImageDraw
+
 HERE = Path(__file__).parent
-OWL = HERE.joinpath("owl.txt").read_text().split("\n")
+TILES = [("Zottel", "2AA9FF"), ("Eule", "3CFFB4"), ("Ufo", "FF5C82"), ("Qualli", "11C2B6"), ("Avo", "1B5272"), ("Buh", "2AA9FF")]
+P, RIM = 13, 6   # size of one pixel of a figure, width of its dark outline
+WIDTH, HEIGHT, GAP = 244, 374, 16
+DARK = "#1B1420"
+
+figures = {}
+for block in HERE.joinpath("../firmware/looks/figuren.txt").read_text().split("\n@")[1:]:
+    head, *rows = block.split("\n")
+    name, _, *colors = head.split("|")
+    figures[name] = [row.ljust(16) for row in rows[:16]], dict(zip("ABCo", colors), k=DARK[1:])
+
 im = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
 d = ImageDraw.Draw(im)
-d.rounded_rectangle((100, 100, 924, 924), 185, fill=(0x18, 0x1E, 0x23, 255), outline=(0x3C, 0x46, 0x4F, 255), width=6)
-P = 38
-for y, row in enumerate(OWL[:16]):
-    for x, c in enumerate(row):
-        if c == "#":
-            d.rectangle((512 - 8 * P + x * P, 512 - 8 * P + y * P, 512 - 8 * P + x * P + P - 1, 512 - 8 * P + y * P + P - 1), fill=(0xE0, 0x9A, 0x55, 255))
+d.rounded_rectangle((100, 100, 924, 924), 185, fill="#02131F", outline="#3C464F", width=6)
+left0, top0 = 512 - (3 * WIDTH + 2 * GAP) // 2, 512 - (2 * HEIGHT + GAP) // 2
+tiles = Image.new("RGBA", im.size, (0, 0, 0, 0))
+t = ImageDraw.Draw(tiles)
+for i, (name, color) in enumerate(TILES):
+    left, top = left0 + i % 3 * (WIDTH + GAP), top0 + i // 3 * (HEIGHT + GAP)
+    t.rounded_rectangle((left, top, left + WIDTH - 1, top + HEIGHT - 1), 18, fill="#" + color)
+    rows, colors = figures[name]
+    cells = [(x, y, c) for y, row in enumerate(rows) for x, c in enumerate(row[:16]) if c != " "]
+    low, high = min(y for _, y, _ in cells), max(y for _, y, _ in cells)
+    x0, y0 = left + (WIDTH - 16 * P) // 2, top + (HEIGHT - (high - low + 1) * P) // 2 - low * P
+    for rim in (RIM, 0):
+        for x, y, c in cells:
+            box = (x0 + x * P - rim, y0 + y * P - rim, x0 + x * P + P - 1 + rim, y0 + y * P + P - 1 + rim)
+            t.rectangle(box, fill=DARK if rim else "#" + colors[c])
+# The tiles end at the rounded corners of the icon.
+inside = Image.new("L", im.size, 0)
+ImageDraw.Draw(inside).rounded_rectangle((128, 128, 896, 896), 157, fill=255)
+im.paste(tiles, (0, 0), Image.composite(tiles.getchannel("A"), Image.new("L", im.size, 0), inside))
 im.save(HERE / "icon.icns")
