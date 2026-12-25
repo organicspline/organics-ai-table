@@ -2,8 +2,7 @@
 
 All notable changes for users. Versions follow [Semantic Versioning](https://semver.org). Before 1.0 a minor version can also change how something works.
 
-<!-- release -->
-## 0.1.0, not released yet
+## 0.1.0 - 2026-12-25
 
 The first public version.
 
@@ -17,4 +16,4 @@ The first public version.
 - Texts in English (US and UK), German, Italian and Spanish.
 - Six sets of figures, five color worlds in two tones, seven fonts, two layouts.
 
-Tested with T3 Code 0.1.17. There is no finished firmware to download yet, see [docs/firmware.md](docs/firmware.md).
+Tested with T3 Code 0.1.17. The finished firmware is in the release, see [docs/firmware.md](docs/firmware.md).

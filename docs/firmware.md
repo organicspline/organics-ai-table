@@ -42,7 +42,7 @@ The first run also loads the display drivers of Waveshare and LVGL, about 18 MB.
 
 At the end there is one file, and its SHA-256 on the screen: `firmware/build/public/organics-ai-table.bin`
 
-The same source gave the same file in different folders on one Mac. Whether another computer or Linux gives the same file has not been tested.
+The same source gave the same file in different folders on one Mac. The file that GitHub builds on Linux has the same size, but 65 bytes are different: a checksum of the debug information, and the two checksums at the end that depend on it. So the SHA-256 is another one.
 
 ## Writing it to the display
 
@@ -52,7 +52,7 @@ Quit the app first. Then:
 node bridge/table.mjs flash --image firmware/build/public/organics-ai-table.bin
 ```
 
-It takes about 2 to 3 minutes, most of it for the backup. On 24 December 2026 we tried it on a real display: backup, writing, a full restore, an interruption and the repair after it.
+It takes about 2 to 3 minutes, most of it for the backup. On 24 December 2026 we tried it on a real display: backup, writing, a full restore, an interruption and the repair after it. On 25 December 2026 it was written once more, followed by setup and the first start with the app and Touch ID.
 
 - **Do not put `caffeinate` in front of it.** `flash` then finds a second process with its own name, takes it for another flash and refuses.
 - **It needs a person at a terminal.** There is no option that replaces the `yes`.
