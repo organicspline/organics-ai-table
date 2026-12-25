@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { MAX_NAME, MAX_TEXT } from "./desk.mjs";
+import { MAX_HINT, MAX_NAME, MAX_TEXT } from "./desk.mjs";
 import { createI18n, LANGUAGES } from "./i18n.mjs";
 import { PROTOCOL } from "./lock.mjs";
 import { createText } from "./text.mjs";
@@ -53,17 +53,17 @@ test("texts use only plain hyphens and what the display can draw", () => {
 // The longest values that really occur.
 const HIGH = { count: 999, number: 99, part: 99, parts: 99, agent: "Claude", title: "x".repeat(50) };
 const filled = (entry, values) => forms(entry).map((text) => text.replace(/\{(\w+)\}/g, (_, name) => (Object.hasOwn(values, name) ? values[name] : assert.fail(`no value for ${name}`))));
-const LONGEST = { button: MAX_NAME, status: 12, head: 40, sub: 80, note: 90 };
+const LONGEST = { button: MAX_NAME, status: 12, head: 40, sub: 80, note: 90, hint: MAX_HINT };
 // Bytes in firmware/main/model.h and link.c, one of them ends the text.
 const model = readFileSync(here("../firmware/main/model.h"), "utf8"), link = readFileSync(here("../firmware/main/link.c"), "utf8");
 const size = (source, pattern) => Number(pattern.exec(source)?.[1] ?? assert.fail(String(pattern))) - 1;
 const BYTES = {
-  button: size(model, /char name\[(\d+)\]; int flags/), status: Math.min(size(model, /^ +char label\[(\d+)\]/m), size(model, /char title\[\d+\], label\[(\d+)\]/)),
+  button: size(model, /char name\[(\d+)\], hint\[\d+\]; int flags/), hint: size(model, /hint\[(\d+)\]; int flags/), status: Math.min(size(model, /^ +char label\[(\d+)\]/m), size(model, /char title\[\d+\], label\[(\d+)\]/)),
   head: size(model, /char head\[(\d+)\]/), sub: size(model, /, sub\[(\d+)\]/), note: size(link, /kind\[4\] = "", text\[(\d+)\]/),
 };
-const kindOf = (key) => (/^(presets|reasons)\..*\.name$/.test(key) ? "button" : Object.hasOwn(LONGEST, key.split(".")[0]) ? key.split(".")[0] : null);
+const kindOf = (key) => (/^reasons\..*\.hint$/.test(key) ? "hint" : /^(presets|reasons)\..*\.name$/.test(key) ? "button" : Object.hasOwn(LONGEST, key.split(".")[0]) ? key.split(".")[0] : null);
 test("texts fit their place on the display, in characters and in bytes", () => {
-  assert.deepEqual(BYTES, { button: 55, status: 23, head: 83, sub: 163, note: 183 });
+  assert.deepEqual(BYTES, { button: 55, status: 23, head: 83, sub: 163, note: 183, hint: 115 });
   for (const language of FILES) {
     const texts = complete(language), i18n = createI18n(language);
     const long = (list) => list.toSorted((a, b) => b.length - a.length)[0];

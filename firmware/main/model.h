@@ -47,14 +47,18 @@ typedef struct {
 #define BUTTON_MAIN 2   // highlighted
 #define BUTTON_MIC 4    // starts a recording
 
+// How a note is shown: a small line, or a layer over everything. A failure stays until somebody taps it.
+typedef enum { NOTE_SMALL, NOTE_DONE, NOTE_FAILED } note_kind_t;
+
 // A page the Mac has written completely. nonce goes back with every press of a button.
 typedef struct {
     int nonce, count;
     int key;   // for a list of subs: the number of their agent, as in agent_t
+    int ask;   // 1: a question before something happens, shown as a layer with an exclamation mark
     agent_status_t status;
     agent_kind_t kind;
     char head[84], sub[164], text[6000];
-    struct { char name[56]; int flags; } button[PAGE_BUTTONS];
+    struct { char name[56], hint[116]; int flags; } button[PAGE_BUTTONS];   // hint: second line, only on a question
     int row_n;   // rows of the subs, otherwise text counts
     struct {
         char title[184], label[24], sober[24];

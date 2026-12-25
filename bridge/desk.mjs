@@ -8,9 +8,11 @@ import { narrow } from "./limits.mjs";
 import { createText, paginate } from "./text.mjs";
 
 export const HOLD = 1, MAIN = 2, MIC = 4;
+export const DONE = 1, FAILED = 2; // kinds of a big note
 export const MAX_TEXT = 2600;
 export const MAX_BUTTONS = 8;
 export const MAX_NAME = 26; // button label
+export const MAX_HINT = 30; // second line of a button on a question layer
 const MAX_ROWS = 24; // rows in the list of subs
 const REASONS = ["other_way", "explain", "not_now"]; // fixed reasons for a refusal, reasons.* in locales/
 const PRESETS = [1, 2, 3, 4, 5, 6, 7]; // presets.* in locales/
@@ -53,7 +55,10 @@ export function createDesk({ config, i18n, hosts, unconfirmed = () => [], keys, 
   let skipped = new Set();
   let origin = null; // the page came from this list of subs
 
-  const note = (text) => send(`${JSON.stringify({ v: PROTOCOL, y: "m", b: cleanText(text, 90) })}\n`);
+  // A small line for by the way. big: DONE or FAILED covers the display instead, for everything the person has to know.
+  // An older firmware ignores k and t and shows the small line.
+  const note = (text, big, detail = "") => send(`${JSON.stringify({ v: PROTOCOL, y: "m", b: cleanText(text, 90), ...(big && { k: big, t: cleanText(detail, 90) }) })}\n`);
+  const failed = (text) => note(text, FAILED, t("note.failed_detail"));
   const close = () => {
     turn++;
     page = origin = null;
@@ -72,14 +77,16 @@ export function createDesk({ config, i18n, hosts, unconfirmed = () => [], keys, 
   // follow: { ref, key } ties the page to a state. When that changes, the page is drawn again.
   // rows: lines of the subs instead of text, targets: where a tap on them leads.
   // same: draws this page again with the same data, for the same request.
+  // ask: a question before something happens. head is then the question, and buttons may have a hint.
   function show(spec, same) {
-    const { head, sub = "", text = "", buttons, agent = "other", status = "idle", follow = null, rows: lines, targets = [] } = spec;
+    const { head, sub = "", text = "", buttons, agent = "other", status = "idle", follow = null, rows: lines, targets = [], ask = false } = spec;
     if (!isOpen()) return;
     const list = buttons.filter(Boolean).slice(0, MAX_BUTTONS);
     page = { nonce: random(), buttons: list, follow, targets, same };
     send(pageLine({
       v: PROTOCOL, y: "d", x: page.nonce, g: agent, s: status, p: cleanText(head, 40), c: cleanText(sub, 80), b: text,
-      a: list.map(({ name, flags = 0 }) => ({ n: cleanText(name, MAX_NAME), f: flags })), r: lines,
+      a: list.map(({ name, flags = 0, hint }) => ({ n: cleanText(name, MAX_NAME), f: flags, h: ask && hint ? cleanText(hint, MAX_HINT) : undefined })), r: lines,
+      w: ask ? 1 : undefined, // a layer with an exclamation mark
       i: lines && keys.keyOf({ host: follow.ref.host, t: { id: follow.ref.threadId } }), // tells the board which list it is
     }));
   }
@@ -111,16 +118,16 @@ export function createDesk({ config, i18n, hosts, unconfirmed = () => [], keys, 
 
   // Runs an action and always says what became of it. The log only names the kind.
   // kind: log.action.* in locales/
-  async function perform(kind, work, done, after = home) {
+  async function perform(kind, work, done, after = home, detail = "") {
     const mine = ++turn;
     page = null;
     try {
       await work();
       say(t("log.done", { action: t(`log.action.${kind}`) }));
-      note(done);
+      note(done, DONE, detail);
     } catch (error) {
       say(t("log.failed", { action: t(`log.action.${kind}`), reason: error.stale ? t("log.reason_stale") : error.off ? t("log.reason_off") : error.name }));
-      note(t(error.stale ? "note.changed_meanwhile" : error.off ? "note.switched_off" : "note.refused_by_t3"));
+      failed(t(error.stale ? "note.changed_meanwhile" : error.off ? "note.switched_off" : "note.refused_by_t3"));
     }
     if (mine === turn && isOpen()) await after();
   }
@@ -164,7 +171,7 @@ export function createDesk({ config, i18n, hosts, unconfirmed = () => [], keys, 
       if (!row) throw stale();
       projection = await actions(row).projection(ref.threadId);
     } catch {
-      if (mine === turn && isOpen()) (note(t("note.agent_unreachable")), home());
+      if (mine === turn && isOpen()) (failed(t("note.agent_unreachable")), home());
       return;
     }
     row = current(ref);
@@ -175,7 +182,7 @@ export function createDesk({ config, i18n, hosts, unconfirmed = () => [], keys, 
       await draw(row, projection);
     } catch {
       say(t("log.page_failed"));
-      note(t("note.cannot_show"));
+      failed(t("note.cannot_show"));
       home();
     }
   }
@@ -269,14 +276,14 @@ export function createDesk({ config, i18n, hosts, unconfirmed = () => [], keys, 
       if (fresh?.t.pendingRuntimeRequest?.id !== request.id) throw stale();
       skipped.add(request.id);
       await act(fresh, "decline", ref.threadId, request.id, why);
-    }, t("note.declined"), nextDecision);
+    }, t("note.declined"), nextDecision, t("note.declined_detail"));
     show({
-      ...face(row), sub: t("sub.why_not"), text: t(feedback ? "page.decline_with_reason" : "page.decline_plain"),
+      ...face(row), ask: true, head: t("head.decline"), sub: t("sub.nothing_sent"), text: t(feedback ? "page.decline_with_reason" : "page.decline_plain"),
       buttons: [
-        { name: t("button.just_no"), flags: MAIN, run: () => decline() },
-        ...(feedback ? REASONS.map((fixed) => ({ name: t(`reasons.${fixed}.name`), run: () => decline({ fixed }) })) : []),
-        feedback && on("send") && canRecord() && { name: t("button.speak_reason"), flags: MIC, spoken: (text) => confirmText(row, text, "button.send_reason", () => decline(text), ref) },
-        { name: t("button.back"), run: () => openThread(ref) },
+        { name: t("button.confirm_no"), flags: MAIN, run: () => decline() },
+        ...(feedback ? REASONS.map((fixed) => ({ name: t(`reasons.${fixed}.name`), hint: t(`reasons.${fixed}.hint`), run: () => decline({ fixed }) })) : []),
+        feedback && on("send") && canRecord() && { name: t("button.speak_reason"), hint: t("hint.speak_reason"), flags: MIC, spoken: (text) => confirmText(row, text, "button.send_reason", () => decline(text), ref) },
+        { name: t("button.back_unsent"), run: () => openThread(ref) },
       ],
       follow: { ref, key: stateKey(row) },
     }, () => declinePage(row, request, feedback));
@@ -535,7 +542,8 @@ export function createDesk({ config, i18n, hosts, unconfirmed = () => [], keys, 
     if (!running.length) return info(stopAllPage, t("head.stop_all"), "", t("page.stop_nobody"));
     const targets = running.map((r) => ({ ref: refOf(r), runId: r.t.activeRunId ?? r.t.latestRunId }));
     let stopped = 0;
-    info(stopAllPage, t("head.stop_all"), [agents.length !== 0 && t("count.agents", { count: agents.length }), subs.length !== 0 && t("count.subs", { count: subs.length })].filter(Boolean).join(", "), t("page.stop_all", { list: listed(running) }), [{ name: t("button.stop_all"), flags: HOLD | MAIN, run: () => perform("stop_all", async () => {
+    const count = [agents.length !== 0 && t("count.agents", { count: agents.length }), subs.length !== 0 && t("count.subs", { count: subs.length })].filter(Boolean).join(", ");
+    show({ ask: true, status: "err", head: t("head.stop_all_ask"), sub: count, text: t("page.stop_all", { list: listed(running, 4) }), buttons: [{ name: t("button.stop_listed"), flags: MAIN, run: () => perform("stop_all", async () => {
       need("stop");
       // only exactly the runs from the preview
       const results = await Promise.allSettled(targets.map(async ({ ref, runId }) => {
@@ -544,9 +552,9 @@ export function createDesk({ config, i18n, hosts, unconfirmed = () => [], keys, 
         await act(fresh, "stop", ref.threadId, runId);
         stopped++;
       }));
-      const failed = results.filter((r) => r.status === "rejected").map((r) => r.reason);
-      if (failed.length) throw failed.every((error) => error.off) ? failed[0] : new Error("partly");
-    }, t("note.all_stopped")) }]);
+      const broken = results.filter((r) => r.status === "rejected").map((r) => r.reason);
+      if (broken.length) throw broken.every((error) => error.off) ? broken[0] : new Error("partly");
+    }, t("note.all_stopped")) }, back()] }, stopAllPage);
   }
 
   async function finishRecording() {
@@ -564,7 +572,7 @@ export function createDesk({ config, i18n, hosts, unconfirmed = () => [], keys, 
     if (mine !== turn || !isOpen()) return;
     if (!canRecord()) return note(t("note.switched_off")), home();
     if (text) return button.spoken(text);
-    note(t("note.not_understood"));
+    note(t("note.not_understood"), FAILED, t("note.not_understood_detail"));
     retry();
   }
 

@@ -220,7 +220,7 @@ test("stop all stops running delegated tasks too, subagents end with their agent
   await s.say("@menu");
   await s.press("Alle stoppen");
   assert.equal(s.last().c, "1 Agent, 1 Sub");
-  await s.press("Alle stoppen");
+  await s.press("Alle aus der Liste");
   assert.deepEqual(s.did("stop").map((c) => c[1]).sort(), ["main", "thread:delegated-task:b"]);
 });
 test("a page with rows ends without text too and stays small", () => {

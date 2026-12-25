@@ -57,6 +57,9 @@ static const layout_t LAYOUTS[LAYOUT_N] = {
 #define ANSWER_US (12 * 1000000LL)  // after that the Mac counts as silent
 #define GLOW_US (20 * 1000000LL)    // how long the sleeping display glows when somebody new is waiting
 #define NOTE_US (3500 * 1000LL)
+#define DONE_US (2 * 1000000LL)     // how long the layer says that something has worked
+#define BLINK_US (60 * 1000000LL)   // asleep and somebody waits: one short light this often
+#define BLINK_ON_US (800 * 1000LL)
 
 #ifdef ORGANICS_DEBUG
 #define MINUTE_MS 1000   // test build: seconds instead of minutes
@@ -161,15 +164,18 @@ static lv_obj_t *s_timer_icon, *s_gear_icon;
 static tile_t s_models[3];
 static const agent_status_t MODEL_POSE[3] = {ST_RUN, ST_DONE, ST_IDLE};   // preview in the Look menu
 static lv_font_t *f_huge;
-static lv_obj_t *s_ask_label;
+static lv_obj_t *s_ask_label, *s_snooze;
+static bool s_snoozed;   // no more blinking for those who wait right now
+static int64_t s_blink_us;   // next change of the light, 0 = no blinking
+static bool s_blink_on;
 static int64_t s_ask_until;   // until then the display waits for the finger on the Mac
 static bool s_unconfirmed;   // asleep, but the Mac has not confirmed the lock yet
 static bool s_asleep;
 static const int SLEEP_MIN[6] = {0, 1, 5, 10, 30, 60};   // 0 = always on
 static page_t *s_sheet;                      // the page from the Mac that is open right now
-static lv_obj_t *s_sheet_box, *s_scroll, *s_updown[2], *s_note, *s_rec, *s_rec_text, *s_rec_bar;
+static lv_obj_t *s_sheet_box, *s_scroll, *s_updown[2], *s_note, *s_result, *s_rec, *s_rec_text, *s_rec_bar;
 static bool s_sheet_open, s_listening;
-static int64_t s_asked_us, s_hold_us, s_note_us, s_glow_us;   // 0 = not active
+static int64_t s_asked_us, s_hold_us, s_note_us, s_result_us, s_glow_us;   // 0 = not active
 static int s_view[MAX_AGENTS], s_view_n;   // indexes into s_state->agents that fit the filter
 static int64_t s_last_us;
 static bool s_connected;
@@ -361,10 +367,18 @@ static void forget(void)
     link_say("sleep");
 }
 
+static void close_result(void)
+{
+    s_result_us = 0;
+    lv_obj_add_flag(s_result, LV_OBJ_FLAG_HIDDEN);
+}
+
 static void set_asleep(bool asleep)
 {
     s_asleep = asleep;
-    s_ask_until = s_glow_us = 0;
+    s_ask_until = s_glow_us = s_blink_us = 0;
+    if (!asleep) s_snoozed = false;
+    close_result();
     lv_obj_add_flag(s_ask_label, LV_OBJ_FLAG_HIDDEN);
     if (asleep && s_state->lock == 2) {
         forget();
@@ -518,6 +532,7 @@ static void refresh(void)
     lv_obj_set_style_text_font(s_sleep_label, s_connected ? f_huge : f_big, 0);
     lv_obj_set_style_text_color(s_sleep_label, s_outdated ? C_INK : !s_connected ? tile_color(ST_ERR) : s_state->waiting ? lv_color_hex(L->num) : C_LINE, 0);
     set_text(s_sleep_label, s_connected ? text : tr(s_outdated ? T_UPDATE_FIRMWARE : T_DISCONNECTED));
+    show(s_snooze, s_connected && s_state->waiting && !s_snoozed && !s_ask_until);
     bool paging = s_connected && pages > 1;
     if (paging) snprintf(text, sizeof text, tr(T_MENU_PAGE), s_page + 1, pages);
     set_text(lv_obj_get_child(s_menu_btn, 0), paging ? text : tr(T_MENU));
@@ -592,7 +607,7 @@ static void press(int n)
         s_asked_us = esp_timer_get_time();
         return;
     }
-    if (!mic_start()) return ui_note(tr(T_MIC_NOT_STARTING));
+    if (!mic_start()) return ui_note(NOTE_FAILED, tr(T_MIC_NOT_STARTING), tr(T_TAP_TO_GO_ON));
     s_listening = true;
     set_text(s_rec_text, tr(T_LISTENING));
     show(s_rec, true);
@@ -737,10 +752,104 @@ static void sub_row(int i)
     lv_obj_add_event_cb(o, on_row_draw, LV_EVENT_DRAW_MAIN, (void *)(intptr_t)i);
 }
 
+// Colors of the layers, readable on the ground in both tones
+static lv_color_t warn_color(void) { return s_look.tone ? mark_color(ST_ERR) : tile_color(ST_ERR); }
+static lv_color_t good_color(void) { return s_look.tone ? mark_color(ST_DONE) : tile_color(ST_DONE); }
+
+// A layer: everything behind it goes dark and cannot be pressed.
+static void darken(lv_obj_t *o)
+{
+    lv_obj_set_style_bg_color(o, lv_color_hex(L->night), 0);
+    lv_obj_set_style_bg_opa(o, 215, 0);
+}
+static lv_obj_t *frame(lv_obj_t *parent, int x, int y, int w, int h, lv_color_t color)
+{
+    lv_obj_t *o = box(parent, x, y, w, h, C_GROUND);
+    lv_obj_set_style_border_width(o, 3, 0);
+    lv_obj_set_style_border_color(o, color, 0);
+    lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
+    return o;
+}
+// Exclamation mark or check mark out of squares, like the figures. 64 x 64
+static void sign(lv_obj_t *parent, int x, int y, bool warn)
+{
+    static const char *const rows[2][7] = {{"       ", "      #", "     ##", "#   ## ", "## ##  ", " ###   ", "  #    "}, {"  ###  ", "  ###  ", "  ###  ", "  ###  ", "       ", "  ###  ", "  ###  "}};
+    lv_obj_t *o = box(parent, x, y, 64, 64, warn ? warn_color() : good_color());
+    lv_obj_set_style_radius(o, warn ? 32 : RADIUS, 0);
+    lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
+    int size = warn ? 5 : 7, at = (64 - 7 * size) / 2;
+    for (int j = 0; j < 7; j++)
+        for (int i = 0; i < 7; i++) {
+            if (rows[warn][j][i] != '#') continue;
+            lv_obj_t *dot = box(o, at + i * size, at + j * size, size, size, C_GROUND);
+            lv_obj_set_style_radius(dot, 0, 0);
+            lv_obj_remove_flag(dot, LV_OBJ_FLAG_CLICKABLE);
+        }
+}
+
+// One size for all names, whatever the layout. Where a word alone leaves something open, a second line says what it means.
+static void ask_button(int x, int y, int w, int h, int n)
+{
+    char text[96];
+    const char *hint = s_sheet->button[n].hint;
+    int flags = s_sheet->button[n].flags;
+    bool main = flags & BUTTON_MAIN;
+    snprintf(text, sizeof text, flags & BUTTON_HOLD ? "%s %s" : "%s", s_sheet->button[n].name, tr(T_HOLD));
+    const lv_font_t *f[2] = {TECH ? f_big : f_head, f_text_l};
+    lv_obj_t *o = button(s_sheet_box, x, y, w, h, f[0], text, on_press, n);
+    paint_button(o, main);
+    if (main) lv_obj_set_style_bg_color(o, warn_color(), 0);
+    int lines = hint[0] ? 2 : 1, high = 0;
+    for (int i = 0; i < lines; i++) high += lv_font_get_line_height(f[i]);
+    for (int i = 0, at = (h - high) / 2; i < lines; at += lv_font_get_line_height(f[i++])) {
+        lv_obj_t *l = i ? lv_label_create(o) : lv_obj_get_child(o, 0);
+        if (i) lv_label_set_text(l, hint);
+        lv_obj_set_style_text_font(l, f[i], 0);
+        lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+        lv_obj_set_size(l, w - 12, lv_font_get_line_height(f[i]));
+        lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_style_text_color(l, main ? ink_on(warn_color()) : i ? C_INK2 : C_INK, 0);
+        lv_obj_align(l, LV_ALIGN_TOP_MID, 0, at);
+    }
+    if (!(flags & BUTTON_HOLD)) return;
+    lv_obj_remove_event_cb(o, on_press);
+    lv_obj_add_event_cb(o, on_hold, LV_EVENT_ALL, (void *)(intptr_t)n);
+    lv_obj_t *bar = box(o, 0, 0, 0, h, tile_color(ST_DONE));
+    lv_obj_remove_flag(bar, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_move_to_index(bar, 0);
+}
+
+// The first button is the yes, the last one leads back, all others stand between them in two columns.
+#define ASK_H 66
+#define ASK_STEP 76
+static void draw_ask(void)
+{
+    s_scroll = NULL;
+    darken(s_sheet_box);
+    frame(s_sheet_box, 40, 16, 720, 448, warn_color());
+    sign(s_sheet_box, 64, 36, true);
+    lv_label_set_text(label(s_sheet_box, 148, TECH ? 38 : 32, 588, lv_font_get_line_height(f_big), f_big, C_INK), s_sheet->head);
+    lv_label_set_text(label(s_sheet_box, 148, 78, 588, lv_font_get_line_height(f_text_l), f_text_l, C_INK2), s_sheet->sub);
+    int n = s_sheet->count, between = n > 2 ? n - 2 : 0, rows = (between + 1) / 2 + (n > 1) + (n > 0), top = 454 - rows * ASK_STEP;
+    if (top > 150) {   // with many buttons their second lines say enough
+        lv_obj_t *l = label(s_sheet_box, 64, 116, 672, top - 124, f_text_l, C_INK);
+        lv_label_set_text(l, s_sheet->text);
+    }
+    for (int i = 0; i < n; i++) {
+        bool alone = !i || i == n - 1 || (i == between && between % 2);
+        int row = !i ? 0 : i == n - 1 ? rows - 1 : (i + 1) / 2;
+        ask_button(!alone && i % 2 == 0 ? 406 : 64, top + row * ASK_STEP, alone ? 672 : 330, ASK_H, i);
+    }
+    show(s_sheet_box, true);
+}
+
 static void draw_sheet(int scroll)   // scroll: how far the list had been scrolled
 {
     s_hold_us = 0;   // the finger held another page. LVGL waits until it is lifted, because its button is gone.
     lv_obj_clean(s_sheet_box);
+    if (s_sheet->ask) return draw_ask();
+    lv_obj_set_style_bg_color(s_sheet_box, TECH ? C_LINE : C_GROUND, 0);
+    lv_obj_set_style_bg_opa(s_sheet_box, LV_OPA_COVER, 0);
     lv_color_t color = tile_color(s_sheet->status);
     int hh = G->sheet_head, step = G->row + G->row_gap;
     lv_color_t ink = s_look.tone ? C_INK : ink_on(color);
@@ -890,7 +999,7 @@ static void on_look(lv_event_t *e)
 static void on_language(lv_event_t *e)
 {
     char word[16];
-    if (!s_connected) return ui_note(tr(T_NO_MAC_SOBER));
+    if (!s_connected) return ui_note(NOTE_SMALL, tr(T_NO_MAC_SOBER), "");
     snprintf(word, sizeof word, "lang %s", LANG_CODES[(intptr_t)lv_event_get_user_data(e)]);
     link_say(word);
 }
@@ -941,6 +1050,8 @@ static void on_wake(lv_event_t *e)
     lv_display_trigger_activity(NULL);
     if (s_connected && s_state->lock == 1) {
         s_ask_until = esp_timer_get_time() + ASK_US;
+        s_blink_us = 0;
+        show(s_snooze, false);
         lv_obj_remove_flag(s_ask_label, LV_OBJ_FLAG_HIDDEN);
         IO_EXTENSION_Pwm_Output(LIGHT_ON);
         link_say(s_unconfirmed ? "sleep" : "touch");   // "touch" follows with the confirmation
@@ -948,6 +1059,29 @@ static void on_wake(lv_event_t *e)
     }
     set_asleep(false);
 }
+// Works while locked: it only keeps the light off, until somebody new is waiting.
+static void on_snooze(lv_event_t *e)
+{
+    s_snoozed = true;
+    s_glow_us = s_blink_us = 0;
+    show(s_snooze, false);
+    IO_EXTENSION_Pwm_Output(LIGHT_SLEEP);
+}
+static void on_result(lv_event_t *e) { close_result(); }
+
+static void blink(int64_t now)
+{
+    if (!s_asleep || !s_connected || !s_state->waiting || s_snoozed || s_ask_until || s_glow_us) {
+        if (s_blink_us && s_blink_on && s_asleep && !s_ask_until && !s_glow_us) IO_EXTENSION_Pwm_Output(LIGHT_SLEEP);
+        s_blink_us = 0;
+        return;
+    }
+    if (s_blink_us && now < s_blink_us) return;
+    s_blink_on = s_blink_us && !s_blink_on;   // the first time it only starts to wait
+    IO_EXTENSION_Pwm_Output(s_blink_on ? LIGHT_ON : LIGHT_SLEEP);
+    s_blink_us = now + (s_blink_on ? BLINK_ON_US : BLINK_US);
+}
+
 static void on_tab(lv_event_t *e)
 {
     if (!lv_obj_has_flag(s_looks, LV_OBJ_FLAG_HIDDEN)) on_looks(e);
@@ -985,13 +1119,15 @@ static void on_tick(lv_timer_t *timer)
         s_glow_us = 0;
         if (s_asleep && !s_ask_until) IO_EXTENSION_Pwm_Output(LIGHT_SLEEP);
     }
+    blink(now);
+    if (s_result_us && now > s_result_us) close_result();
     if (s_note_us && now > s_note_us) {
         s_note_us = 0;
         show(s_note, false);
     }
     if (s_asked_us && now - s_asked_us > ANSWER_US) {
         s_asked_us = 0;
-        ui_note(tr(T_MAC_SILENT));
+        ui_note(NOTE_FAILED, tr(T_MAC_SILENT), tr(T_TAP_TO_GO_ON));
     }
     if (s_listening) {
         char text[64];
@@ -1000,7 +1136,7 @@ static void on_tick(lv_timer_t *timer)
         set_text(s_rec_text, text);
         lv_obj_set_width(s_rec_bar, 8 + 592 * mic_level() / 100);
         if (mic_state() != MIC_ON) {   // time is up or the microphone has failed
-            if (mic_state() == MIC_FAILED) ui_note(tr(T_MIC_FAILED));
+            if (mic_state() == MIC_FAILED) ui_note(NOTE_FAILED, tr(T_MIC_FAILED), tr(T_TAP_TO_GO_ON));
             stop_listening(mic_state() == MIC_OFF);
         }
     }
@@ -1015,7 +1151,10 @@ static void on_tick(lv_timer_t *timer)
         for (int i = 0; i < 3; i++) move_figure(&s_models[i], i, MODEL_POSE[i], i);
         return;
     }
-    if (s_sheet_open) return move_figure(&s_face, s_sheet->kind, s_sheet->status, 0);
+    if (s_sheet_open) {
+        if (!s_sheet->ask) move_figure(&s_face, s_sheet->kind, s_sheet->status, 0);
+        return;
+    }
     if (TECH && lv_obj_is_scrolling(s_list)) return;   // swiping needs all the drawing time
     for (int i = 0; i < PER_PAGE; i++) {
         int n = s_slot[i];
@@ -1355,6 +1494,12 @@ static void build(void *arg)
     lv_obj_t *note_text = label(s_note, 12, TECH ? 8 : 18, 488, 28, f_text_l, C_GROUND);
     lv_obj_set_style_text_align(note_text, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_add_flag(s_note, LV_OBJ_FLAG_HIDDEN);
+    s_result = box(scr, 0, 0, 800, 480, C_GROUND);
+    lv_obj_set_style_radius(s_result, 0, 0);
+    darken(s_result);
+    lv_obj_add_flag(s_result, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(s_result, on_result, LV_EVENT_CLICKED, NULL);
+    close_result();
     if (s_sheet_open) draw_sheet(scroll);   // same page, same nonce. A new language of its texts comes with the next page.
     else close_sheet();
 
@@ -1370,6 +1515,9 @@ static void build(void *arg)
     s_ask_label = label(s_sleep, 16, 400, 768, 40, f_head, C_INK);
     lv_obj_set_style_text_align(s_ask_label, LV_TEXT_ALIGN_CENTER, 0);
     lv_label_set_text(s_ask_label, WORDS(T_UNLOCK));
+    s_snooze = button(s_sleep, 688, 396, 96, 68, f_big, "Zz", on_snooze, 0);
+    lv_obj_set_style_bg_opa(s_snooze, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_text_color(lv_obj_get_child(s_snooze, 0), C_INK2, 0);
     set_asleep(s_asleep);
     if (ask_until && s_asleep) {   // still waiting for the finger
         s_ask_until = ask_until;
@@ -1394,6 +1542,7 @@ void ui_init(void)
 void ui_set_state(const board_state_t *state)
 {
     bool more = s_connected && state->waiting > s_state->waiting;
+    if (more || !state->waiting) s_snoozed = false;
     *s_state = *state;
     s_last_us = esp_timer_get_time();
     s_connected = true;
@@ -1430,6 +1579,7 @@ void ui_set_state(const board_state_t *state)
 void ui_outdated(void)
 {
     if (!s_outdated) close_menus();
+    close_result();
     s_outdated = true;
     s_connected = false;
     if (s_ask_until) set_asleep(true);
@@ -1482,9 +1632,28 @@ void ui_debug_look(const int v[6])
 }
 #endif
 
-void ui_note(const char *text)
+void ui_note(note_kind_t kind, const char *text, const char *detail)
 {
     if (s_asleep) return;
+    if (kind != NOTE_SMALL) {
+        bool warn = kind == NOTE_FAILED;
+        lv_obj_clean(s_result);
+        lv_obj_t *o = frame(s_result, 60, 140, 680, 200, warn ? warn_color() : good_color());
+        sign(o, 32, 65, warn);
+        lv_obj_t *column = box(o, 124, 0, 530, 194, C_GROUND), *l[2];
+        lv_obj_remove_flag(column, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_flex_flow(column, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_flex_align(column, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+        lv_obj_set_style_pad_row(column, 8, 0);
+        for (int i = 0; i < (detail[0] ? 2 : 1); i++) {
+            l[i] = label(column, 0, 0, 530, LV_SIZE_CONTENT, i ? f_text_l : f_big, i ? C_INK2 : C_INK);
+            lv_label_set_long_mode(l[i], LV_LABEL_LONG_WRAP);
+            lv_label_set_text(l[i], i ? detail : text);
+        }
+        show(s_result, true);
+        s_result_us = warn ? 0 : esp_timer_get_time() + DONE_US;
+        return;
+    }
     set_text(lv_obj_get_child(s_note, 0), text);
     show(s_note, true);
     s_note_us = esp_timer_get_time() + NOTE_US;

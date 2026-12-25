@@ -66,7 +66,7 @@ test("declining can be practised too", async (t) => {
   const demo = await start(t);
   await demo.send(`open ${demo.last("l").a.find((a) => a.p === "Client project").i}`);
   await demo.press("Decline");
-  await demo.press("Just say no");
+  await demo.press("Confirm: decline");
   assert.equal(demo.last("m").b, "Declined");
   assert.notEqual(demo.last("l").a.find((a) => a.p === "Client project").s, "wait");
   await demo.end();

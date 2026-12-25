@@ -15,7 +15,7 @@ static const char *TAG = "main";
 static void on_state(const board_state_t *state) { LOCKED(ui_set_state(state)); }
 static void on_page(const page_t *page) { LOCKED(ui_set_page(page)); }
 static void on_outdated(void) { LOCKED(ui_outdated()); }
-static void on_note(const char *text) { LOCKED(ui_note(text)); }
+static void on_note(note_kind_t kind, const char *text, const char *detail) { LOCKED(ui_note(kind, text, detail)); }
 
 void app_main(void)
 {

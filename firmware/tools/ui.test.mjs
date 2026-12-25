@@ -78,6 +78,46 @@ each("a new language during a recording throws it away once", (layout) => {
   assert.ok(!shown([speak, german]).includes(text("de", "rec_done")));
   assert.deepEqual(sent(...speak, "!wait 500", `!tap ${text("en-US", "rec_done")}`), ["@5 rec 11 0", "@5 end"]);
 });
+const MAIN = 2;
+const question = (x, main = MAIN) => pageLine({ v, y: "d", x, g: "claude", s: "wait", w: 1, p: "Really?", c: "Nothing sent", b: "Text", a: [{ n: "Yes", f: main, h: "Only no" }, { n: "Explain", f: 0, h: "Why" }, { n: "Other", f: 0, h: "Way" }, { n: "Later", f: 0, h: "Asks again" }, { n: "Back", f: 0, h: "Waits" }] });
+each("a question shows both lines of its buttons, and every button sends its own number once", (layout) => {
+  const texts = shown([layout, list(), question(21)]);
+  for (const one of ["Really?", "Nothing sent", "Yes", "Only no", "Explain", "Why", "Later", "Asks again", "Back", "Waits"]) assert.ok(texts.includes(one), one);
+  for (const [n, name] of ["Yes", "Explain", "Other", "Later", "Back"].entries()) assert.deepEqual(sent(layout, list(), question(21), `!tap ${name}`, "!tap Explain"), [`@5 act 21 ${n}`]);
+  // Next to the buttons nothing can be pressed, not even the tiles behind the layer.
+  assert.deepEqual(sent(layout, list(), question(21), "!press 10 200", "!press 100 60"), []);
+  assert.deepEqual(sent(layout, list(), question(21, MAIN | HOLD), "!tap Yes", "!down Yes", "!wait 1100", "!up"), ["@5 act 21 0"]);
+  // The next normal page looks like always
+  assert.deepEqual(sent(layout, list(), question(21), "!wait 900", page(22), "!wait 900", "!tap Later"), ["@5 act 22 1"]);
+});
+const big = (k) => ({ v, y: "m", k, b: "Result", t: "Detail" });
+each("what worked covers the display for 2 seconds, what failed until somebody taps", (layout) => {
+  const has = (...lines) => shown([layout, list(), page(11), ...lines]).includes("Result");
+  assert.ok(has(big(1), "!wait 1500"));
+  assert.ok(!has(big(1), "!wait 2600"));
+  assert.ok(has(big(2), "!wait 9000", list(), "!wait 9000", list()));
+  assert.ok(!has(big(2), "!tap Result"));
+  // The tap that closes it presses nothing below it
+  assert.deepEqual(sent(layout, list(), page(11), big(2), "!tap Later"), []);
+  assert.deepEqual(sent(layout, list(), page(11), big(2), "!tap Result", "!tap Later"), ["@5 act 11 1"]);
+  assert.ok(!has(big(2), other));
+  // Nothing of it is there after locking
+  assert.ok(!has(big(2), list({ k: 1, a: [] })));
+});
+each("asleep the display lights up for somebody new and then blinks once a minute, until Zz or nobody waits", (layout) => {
+  const locked = (w) => list({ k: 1, w, a: [] });
+  // Every second one line, as the Mac does it: the light and how often it went on.
+  const watch = (seconds, w) => Array.from({ length: seconds * 5 }, (_, i) => [...(i % 25 ? [] : [locked(w)]), "!wait 200", "!light"]);
+  const flashes = (lines) => run([layout, lines]).filter((l) => l.startsWith("light ")).map((l) => l === "light 0").reduce((n, on, i, all) => n + (on && !all[i - 1]), 0);
+  assert.equal(flashes([list({ w: 0 }), locked(0), watch(130, 0)]), 0);
+  assert.equal(flashes([list({ w: 0 }), locked(0), watch(2, 0), watch(15, 1)]), 1); // somebody new
+  assert.equal(flashes([list({ w: 0 }), locked(0), watch(2, 0), watch(150, 1)]), 3); // and two reminders
+  assert.equal(flashes([list({ w: 0 }), locked(0), watch(2, 0), watch(5, 1), "!tap Zz", watch(150, 1)]), 1);
+  assert.deepEqual(sent(layout, list({ w: 0 }), locked(0), locked(1), "!wait 500", "!tap Zz"), sent(layout, list({ w: 0 }), locked(0), locked(1), "!wait 500")); // it unlocks nothing
+  assert.equal(flashes([list({ w: 0 }), locked(0), watch(2, 0), watch(5, 1), "!tap Zz", watch(70, 1), watch(5, 2)]), 2); // the next one counts again
+  assert.ok(!shown([layout, list({ w: 0 }), locked(0)]).includes("Zz"));
+  assert.ok(!shown([layout, list({ w: 0 }), locked(0), locked(1), "!tap Zz"]).includes("Zz"));
+});
 test("a stored or sent language the board does not know changes nothing", { skip: noUi }, () => {
   const no = (language) => text(language, "disconnected");
   for (const language of LANGUAGES) assert.ok(shown([], language).includes(no(language)), language);
