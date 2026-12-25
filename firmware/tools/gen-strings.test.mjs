@@ -48,8 +48,8 @@ const ui = readFileSync(new URL("../main/ui.c", import.meta.url), "utf8");
 const keys = Object.keys(all["en-US"]).filter((key) => key.startsWith("board."));
 test("ui.c uses every text and has none of its own", () => {
   for (const key of keys) assert.match(ui, new RegExp(`\\b${idOf(key).replace(/_(PLAYFUL|SOBER)$/, "")}\\b`), key);
-  // Words that nobody reads on the display: files, settings, commands to the Mac, the debug build and the keys.
-  const internal = /^#include|asm\("|_Static_assert|\bnvs_|link_say\(|snprintf\(word,|\bprintf\(|\*const keys\[3\]|await_sheet\(.*"menu"\)/;
+  // Words that nobody reads on the display: files, settings, commands to the Mac, the debug build and the keys. "Zz" is a sign, not a word.
+  const internal = /^#include|asm\("|_Static_assert|\bnvs_|link_say\(|snprintf\(word,|\bprintf\(|\*const keys\[3\]|"Zz"|await_sheet\(.*"menu"\)/;
   for (const [i, line] of ui.split("\n").entries()) {
     const own = internal.test(line) ? [] : line.replace(/\/\/.*/, "").match(/"([^"\\]|\\.)*"/g) ?? [];
     for (const text of own) assert.doesNotMatch(text, /[A-Za-z]{2}|[^\x00-\x7f]/, `ui.c:${i + 1}`);
@@ -62,9 +62,9 @@ const BODY = ["Nunito-SemiBold", "Barlow-Medium", "OrganicsSans-Medium"];
 const LAYOUTS = [{ name: "Large", tech: false, head: 28, big: 40, text: 16, text_l: 20 }, { name: "Technical", tech: true, head: 20, big: 28, text: 16, text_l: 18 }];
 const PLACES = (tech) => [
   [/^(update_firmware)$/, "text_l", 768, 3], [/^(update_firmware)$/, "big", 768, 8], [/^disconnected$/, "big", 540, 1],
-  [/^(no_mac\.|empty_)/, "text_l", 768, 1], [/^(mac_silent|mic_|no_mac\.sober)/, "text_l", 488, 1],
+  [/^(no_mac\.|empty_)/, "text_l", 768, 1], [/^no_mac\.sober/, "text_l", 488, 1],
   [/^tab_/, "head", tech ? 125 : 176, 1, tech ? " 99" : " 12"], [/^menu$/, "head", tech ? 69 : 236, 1], [/^menu_page$/, "head", tech ? 1e4 : 236, 1], [/^menu_head$/, "head", tech ? 580 : 500, 1],
-  [/^loading$/, "text_l", tech ? 580 : 500, 1], [/^overview$/, "text_l", tech ? 114 : 146, 1], [/^page_(up|down)$/, "text_l", 60, 1], [/^type_/, "text", 166, 1],
+  [/^tap_to_go_on$/, "text_l", 530, 1], [/^(mac_silent|mic_)/, "big", 530, 3], [/^loading$/, "text_l", tech ? 580 : 500, 1], [/^overview$/, "text_l", tech ? 114 : 146, 1], [/^page_(up|down)$/, "text_l", 60, 1], [/^type_/, "text", 166, 1],
   [/^listening/, "big", 768, 1], [/^rec_discard$/, "head", 172, 1], [/^rec_done$/, "head", 396, 1],
   ...(tech ? [[/^filter$/, "head", 97, 1], [/^filter_all_devices$/, "text_l", 121, 1], [/^filter_reset$/, "text_l", 124, 1], [/^filter_hint$/, "text_l", 600, 1], [/^filter_hits$/, "text_l", 164, 1], [/^filter_delete$/, "text", 76, 1], [/^filter_show$/, "head", 230, 1]] : []),
   [/^unlock\./, "head", 768, 1], [/^always$/, "text", tech ? 72 : 84, 1], [/^(sleep_never|minutes|hours)$/, "head", 236, 1], [/^(minutes|hours)$/, "text", tech ? 72 : 84, 1],
@@ -109,7 +109,7 @@ test("every text fits its place in every language, font and layout", () => {
 });
 // The narrowest button is one of four in a row. ui.c takes the small font before it cuts anything.
 test("a button to hold always shows its whole name and the hint", () => {
-  const held = ["approve", "stop", "stop_all", "send", "send_reason", "answer_this", "resume", "resume_at", "ask_agent", "start_task"];
+  const held = ["approve", "stop", "send", "send_reason", "answer_this", "resume", "resume_at", "ask_agent", "start_task"];
   const desk = readFileSync(new URL("../../bridge/desk.mjs", import.meta.url), "utf8");
   const used = [...desk.matchAll(/name: t\("button\.(\w+)"[^)]*(?:\([^)]*\))?[^)]*\), flags: HOLD|confirmText\((?:row|null), [\w.]+, "button\.(\w+)"/g)].map((m) => m[1] ?? m[2]);
   assert.deepEqual([...new Set(used)].sort(), held.toSorted());
@@ -117,5 +117,13 @@ test("a button to hold always shows its whole name and the hint", () => {
     const get = (k) => texts[k] ?? all["en-US"][k], name = get(`button.${key}`).replace("{time}", language === "en-US" ? "12:58 PM" : "22:58").replace("{agent}", "Claude");
     const f = fonts[font], rows = lines(f, 16, `${name}\n${get("board.hold")}`, 171);
     assert.ok(rows * f.lineHeight(16) - (rows - 1) * 4 <= room, `${language} ${key} ${font}: ${rows} lines in ${room} px`);
+  }
+});
+// The layer that asks before something happens. Same numbers as ask_button() in ui.c, in both layouts: 38 px for the yes, 28 px for all others.
+test("the buttons of a question show their whole name", () => {
+  const half = ["reasons.other_way.name", "reasons.explain.name", "reasons.not_now.name", "button.speak_reason"], back = ["button.back_unsent", "button.back"], yes = ["button.confirm_no", "button.stop_listed"];
+  for (const [language, texts] of Object.entries(all)) for (const [list, size, wide] of [[half, 28, 342], [back, 28, 704], [yes, 38, 704], [["head.decline", "head.stop_all_ask"], 40, 628]]) for (const key of list) {
+    const text = texts[key] ?? all["en-US"][key];
+    for (const font of HEADS) assert.ok(fonts[font].width(text, size) <= wide, `${language} ${key}, ${font}: ${text}`);
   }
 });

@@ -68,7 +68,7 @@ test("locked commands have no button to approve, declining works", async () => {
     assert.ok(!s.names().includes("Freigeben"), command);
     assert.match(s.last().b, /Gesperrt am Display/);
     await s.press("Ablehnen");
-    await s.press("Anderer Weg");
+    await s.press("Andere Lösung suchen");
     assert.deepEqual(s.did("decline"), [["decline", "thr-1", "r1", "Nimm bitte einen anderen Weg."]]);
     assert.equal(s.did("approve").length, 0);
   }
@@ -241,7 +241,7 @@ test("stop all stops only runs from the preview", async () => {
   await s.press("Alle stoppen");
   s.update(run("neu"));
   s.update({ ...run("b"), activeRunId: "anderer" });
-  assert.ok((await s.press("Alle stoppen")).f & HOLD);
+  await s.press("Alle aus der Liste");
   assert.deepEqual(s.did("stop"), [["stop", "a", "run-a"]]);
 });
 test("decisions come one after the other, Later skips one", async () => {
@@ -383,7 +383,7 @@ test("approve off: locked with its own reason, declining still works", async () 
   assert.doesNotMatch(page.b, /Gesperrt am Display/);
   assert.match(page.b, /npm test/);
   await s.press("Ablehnen");
-  await s.press("Einfach Nein");
+  await s.press("Ablehnung bestätigen");
   assert.equal(s.did("decline").length, 1);
   assert.equal(s.did("approve").length, 0);
 });
@@ -443,7 +443,7 @@ test("stop off: neither one nor all", async () => {
   all.desk.fromBoard("@menu");
   await all.press("Alle stoppen");
   all.config.features.stop = false;
-  await all.press("Alle stoppen");
+  await all.press("Alle aus der Liste");
   for (const w of [one, all]) {
     assert.equal(w.did("stop").length, 0);
     assert.match(lastNote(w), /abgeschaltet/);
@@ -543,14 +543,14 @@ test("send off: a refusal keeps the fixed reasons, free text needs the switch", 
   };
   const s = await start({ send: false });
   assert.equal(microphones(s), 0);
-  await s.press("Erst erklären");
+  await s.press("Bitte begründen");
   assert.equal(s.did("decline")[0][3], "Erkläre mir erst, warum das nötig ist.");
   const plain = await start({ send: false });
-  await plain.press("Einfach Nein");
+  await plain.press("Ablehnung bestätigen");
   assert.equal(plain.did("decline").length, 1);
   for (const [send, calls] of [[false, []], [true, [["decline", "thr-1", "r1", "gesprochen"]]]]) {
     const late = await start({});
-    await late.press("Grund sprechen", "rec");
+    await late.press("Ich sage dir, warum", "rec");
     late.desk.fromBoard("@end");
     await tick();
     late.config.features.send = send;
@@ -582,7 +582,7 @@ test("stop all: a switch that goes off on the way is named, a real failure still
     await s.press("Alle stoppen");
     const { stop } = s.host.actions;
     s.host.actions.stop = (...args) => ((s.config.features.stop = false), (s.w.fail = fail), stop(...args));
-    await s.press("Alle stoppen");
+    await s.press("Alle aus der Liste");
     assert.equal(s.did("stop").length, 1);
     assert.match(lastNote(s), expected);
   }
@@ -688,7 +688,7 @@ test("words of a fixed reason that were spoken still count as spoken", async () 
   s.w.heard = "Nimm bitte einen anderen Weg.";
   await s.open();
   await s.press("Ablehnen");
-  await s.press("Grund sprechen", "rec");
+  await s.press("Ich sage dir, warum", "rec");
   s.desk.fromBoard("@end");
   await tick();
   s.config.features.send = false;
@@ -831,4 +831,45 @@ test("the demo changes its texts too", () => {
   const en = titles();
   assert.deepEqual([de.z, en.z, de.a.length, en.a.length], ["de", "en-US", 8, 8]);
   assert.deepEqual([de.a.some((a) => a.p === "Kundenprojekt"), en.a.some((a) => a.p === "Kundenprojekt"), en.a.some((a) => a.p === "Client project")], [true, false, true]);
+});
+
+const lastNoteLine = (s) => s.w.sent.findLast((f) => f.y === "m");
+test("declining is a question of its own, and the result covers the display", async () => {
+  const s = setup({ threads: [asks()], projection: approval("npm test") });
+  await s.open();
+  await s.press("Ablehnen");
+  const page = s.last();
+  assert.equal(page.w, 1);
+  assert.equal(page.p, "Wirklich ablehnen?");
+  assert.deepEqual(page.a.map((b) => b.n), ["Ablehnung bestätigen", "Andere Lösung suchen", "Bitte begründen", "Später", "Ich sage dir, warum", "Zurück, nichts abschicken"]);
+  assert.equal(s.did("decline").length, 0);
+  await s.press("Zurück");
+  assert.equal(s.did("decline").length, 0);
+  assert.equal(s.last().w, undefined);
+  await s.press("Ablehnen");
+  await s.press("Später");
+  assert.match(s.did("decline")[0][3], /frag mich am Ende noch einmal/);
+  assert.deepEqual([lastNoteLine(s).k, lastNoteLine(s).b, lastNoteLine(s).t], [1, "Abgelehnt", "Der Agent hat dein Nein bekommen."]);
+});
+test("a failed action is a big note that stays, something by the way is a small one", async () => {
+  const s = setup({ threads: [asks()], projection: approval("npm test") });
+  await s.open();
+  s.w.fail = true;
+  await s.press("Freigeben");
+  assert.equal(lastNoteLine(s).k, 2);
+  await s.open();
+  await s.press("Am Mac öffnen");
+  assert.equal(lastNoteLine(s).k, undefined);
+});
+test("stopping all happens only after the question", async () => {
+  const s = setup({ threads: [thread({ status: "running", activeRunId: "run-1" })] });
+  s.desk.fromBoard("@menu");
+  await s.press("Alle stoppen");
+  assert.equal(s.last().w, 1);
+  assert.match(s.last().b, /Titel/);
+  await s.press("Zurück");
+  assert.equal(s.did("stop").length, 0);
+  await s.press("Alle stoppen");
+  await s.press("Alle aus der Liste");
+  assert.equal(s.did("stop").length, 1);
 });

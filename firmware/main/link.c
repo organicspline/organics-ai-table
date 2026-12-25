@@ -136,8 +136,8 @@ static bool parse_state(board_state_t *st, const cJSON *root)
 static bool parse_page(page_t *p, const cJSON *root)
 {
     memset(p, 0, sizeof *p);
-    const cJSON *o, *list = cJSON_GetObjectItemCaseSensitive(root, "a"), *key = cJSON_GetObjectItemCaseSensitive(root, "i");
-    if (key && !copy_int(&p->key, key, 999999)) return false;
+    const cJSON *o, *list = cJSON_GetObjectItemCaseSensitive(root, "a"), *key = cJSON_GetObjectItemCaseSensitive(root, "i"), *ask = cJSON_GetObjectItemCaseSensitive(root, "w");
+    if ((key && !copy_int(&p->key, key, 999999)) || (ask && !copy_int(&p->ask, ask, 1))) return false;
     if (!parse_status(&p->status, &p->kind, root) || !copy_int(&p->nonce, cJSON_GetObjectItemCaseSensitive(root, "x"), INT32_MAX) ||
         !copy_text(p->head, sizeof p->head, cJSON_GetObjectItemCaseSensitive(root, "p")) ||
         !copy_text(p->sub, sizeof p->sub, cJSON_GetObjectItemCaseSensitive(root, "c")) ||
@@ -159,14 +159,15 @@ static bool parse_page(page_t *p, const cJSON *root)
     return true;
 }
 
-// Kinds of lines: "l" list, "d" page, "m" short note, "c" close the page
+// Kinds of lines: "l" list, "d" page, "m" note, "c" close the page
 static bool handle_line(const char *line, size_t len)
 {
     if (!shallow(line, len)) return false;
     cJSON *root = cJSON_ParseWithLength(line, len);
     if (!root) return false;
     const cJSON *version = cJSON_GetObjectItemCaseSensitive(root, "v");
-    char kind[4] = "", text[184];
+    char kind[4] = "", text[184], detail[184] = "";
+    int note = NOTE_SMALL;
     if (cJSON_IsNumber(version)) {
         s_outdated = version->valuedouble != PROTOCOL;
         if (s_outdated) s_on.outdated();
@@ -178,7 +179,10 @@ static bool handle_line(const char *line, size_t len)
         if ((ok = parse_page(s_page, root))) s_on.page(s_page);
         memset(s_page, 0, sizeof *s_page);
     } else if (ok && !strcmp(kind, "m")) {
-        if ((ok = copy_text(text, sizeof text, cJSON_GetObjectItemCaseSensitive(root, "b")))) s_on.note(text);
+        const cJSON *big = cJSON_GetObjectItemCaseSensitive(root, "k"), *more = cJSON_GetObjectItemCaseSensitive(root, "t");
+        ok = copy_text(text, sizeof text, cJSON_GetObjectItemCaseSensitive(root, "b")) && (!big || copy_int(&note, big, NOTE_FAILED)) &&
+             (!more || copy_text(detail, sizeof detail, more));
+        if (ok) s_on.note((note_kind_t)note, text, detail);
     } else if (ok && !strcmp(kind, "c")) s_on.page(NULL);
     else ok = false;
     cJSON_Delete(root);

@@ -4,6 +4,7 @@
 //   !press x y    taps at this place
 //   !layout n     0 Large, 1 Technical        !outdated     ui_outdated() without link.c, which blocks too
 //   !texts        prints every visible text   !holding      whether a hold is running
+//   !light        brightness of the display, 0 is full
 //   !shot <file>  writes the pixels of the display, 800 x 480 in RGB565
 //   !looks, !paper, !rect, !text, !figure and !save <file> are for the drawings of gallery.mjs, see ui_host.c
 #include "link.c"
@@ -24,7 +25,8 @@ void host_figure(int x, int y, int set, int kind, int status, int tick, int scal
 static int64_t s_now = 1000000;
 int64_t esp_timer_get_time(void) { return s_now; }
 static uint32_t ticks(void) { return s_now / 1000; }
-void IO_EXTENSION_Pwm_Output(int value) { (void)value; }
+static int s_light;
+void IO_EXTENSION_Pwm_Output(int value) { s_light = value; }
 
 static struct { char key[8], data[80]; size_t size; } s_store[2];   // look and language
 int nvs_set_blob(nvs_handle_t handle, const char *key, const void *value, size_t size)
@@ -173,6 +175,7 @@ int main(int argc, char **argv)
         else if (!strcmp(line, "!up")) s_down = false, run(50);
         else if (!strcmp(line, "!outdated")) ui_outdated();
         else if (!strcmp(line, "!texts")) run(50), walk(lv_screen_active(), NULL);
+        else if (!strcmp(line, "!light")) printf("light %d\n", s_light);
         else if (!strcmp(line, "!holding")) printf("holding %d\n", host_holding());
         else if (!strncmp(line, "!shot ", 6)) run(50), save(line + 6, pixels, 800 * 480);
         else if (!strcmp(line, "!looks")) host_looks();

@@ -6,7 +6,7 @@
 typedef struct {
     void (*state)(const board_state_t *state);
     void (*page)(const page_t *page);   // NULL: close the page
-    void (*note)(const char *text);
+    void (*note)(note_kind_t kind, const char *text, const char *detail);
     void (*outdated)(void);   // a line in another version of the protocol
 } link_events_t;
 

@@ -84,4 +84,6 @@ The texts of the command `table.mjs` (`table.*`, `doctor.*`, `setup.*`, `demo.*`
 | `board.sleep_text.*` | it, es | does not mention that the password of the Mac unlocks too | kept: German and English say the same, the README names both |
 | `notice.accept_button` | it, es | "Understood" is weaker than "I accept" | kept: German and English say the same |
 
+On 2026-12-25 the 15 new or changed texts per language of the question layer and the large results were translated back blind by Claude Sonnet 5.6. No meaning was wrong. `head.stop_all_ask` in Spanish asks only "stop all?", without "really", because the longer form does not fit in every font.
+
 `README.de.md` was compared with `README.md` sentence by sentence. In both checks, the changed texts were not translated back again. No native speaker has read the Italian and Spanish texts.
