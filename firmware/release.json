@@ -1,6 +1,6 @@
 {
-  "version": null,
-  "url": null,
-  "sha256": null,
+  "version": "0.1.0",
+  "url": "https://github.com/organicspline/organics-ai-table/releases/download/v0.1.0/organics-ai-table.bin",
+  "sha256": "1c34c008dc450309f10aad4ed008f7b4229069d56e858ae9ac4ea518546d22d3",
   "protocol": 5
 }

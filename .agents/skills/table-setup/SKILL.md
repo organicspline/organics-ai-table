@@ -31,8 +31,6 @@ Read [the risks](../../../README.md#read-this-first-the-risks) and explain them 
 2. If `node --version` is missing or below 24, **ask the user** to install Node.js from nodejs.org.
 3. **Ask the user** where the project folder may stay, because the app remembers the place. Then clone it as in [docs/install.md](../../../docs/install.md), unless you are already in it.
 
-Building the firmware also needs Homebrew, see step 3.
-
 ### 2. Check the Mac
 
 ```sh

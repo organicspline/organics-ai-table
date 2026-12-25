@@ -57,13 +57,13 @@ A newer T3 Code gives a note, not a problem. Its interface is not documented, so
 
 A new display has the test firmware of the manufacturer on it. It has to be replaced once.
 
-<!-- release -->
-There is no finished firmware to download yet. Install ESP-IDF first and set `IDF_PATH`, see [firmware.md](firmware.md#building-it-yourself). Then build the firmware and write it:
+This loads the finished firmware, backs up what is on the display and asks before it writes:
 
 ```sh
-firmware/build.sh image
-node bridge/table.mjs flash --image firmware/build/public/organics-ai-table.bin
+node bridge/table.mjs flash
 ```
+
+You can also [build the firmware yourself](firmware.md#building-it-yourself).
 
 ## 4. Try the demo
 

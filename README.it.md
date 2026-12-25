@@ -106,8 +106,7 @@ Che cosa aiuta:
 - **I Command Line Tools di Apple**, per `git` e per creare la piccola app con il blocco del display: `xcode-select --install`
 - Facoltativo: Tailscale per altri computer. Per la voce servono un chip Apple, Homebrew e circa 3 GB di spazio.
 
-<!-- release -->
-**Non c'è ancora un firmware pronto da scaricare.** Fino alla prima versione pubblicata devi compilarlo tu con ESP-IDF. [docs/firmware.md](docs/firmware.md) spiega come. Ti servono anche [Homebrew](https://brew.sh), diversi GB di spazio e un po' di tempo. Dopo, ESP-IDF non serve più.
+Il firmware pronto viene scaricato dalle [versioni pubblicate](https://github.com/organicspline/organics-ai-table/releases) di questo progetto e controllato con un checksum fisso. Se preferisci compilarlo tu, vedi [docs/firmware.md](docs/firmware.md#building-it-yourself).
 
 ## Configurarlo con il tuo agente
 
@@ -131,12 +130,10 @@ Versione breve. Ogni passaggio con il suo output e che cosa fare se non riesce: 
    node bridge/table.mjs doctor
    ```
 
-2. Installa prima ESP-IDF e imposta `IDF_PATH`, vedi [docs/firmware.md](docs/firmware.md#building-it-yourself). Poi collega il display, compila il firmware e installalo. L'installazione dura circa 2 o 3 minuti, quasi tutti per una copia di backup di quello che c'era prima.
+2. Collega il display e installa il firmware. Il comando lo scarica, fa una copia di backup di quello che c'era sul display e chiede conferma prima di scrivere. Dura circa 2 o 3 minuti, quasi tutti per il backup.
 
-   <!-- release -->
    ```sh
-   firmware/build.sh image
-   node bridge/table.mjs flash --image firmware/build/public/organics-ai-table.bin
+   node bridge/table.mjs flash
    ```
 
 3. Provalo con agenti inventati. T3 Code non è coinvolto e non viene eseguito niente. Per terminare, premi Ctrl+C.

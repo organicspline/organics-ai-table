@@ -164,7 +164,7 @@ const FOR_AGENT = [
   "export IDF_PATH=~/esp/esp-idf-v5.5.5", "firmware/build.sh image", "tail -n 20 ~/Library/Logs/organics-ai-table.log", 'pgrep -fl "AI Table|(start|bridge|table)\\.mjs"',
 ];
 const FOR_PERSON = [
-  "node bridge/notice.mjs --accept", "node bridge/table.mjs peers", "node bridge/table.mjs flash --image firmware/build/public/organics-ai-table.bin",
+  "node bridge/notice.mjs --accept", "node bridge/table.mjs peers", "node bridge/table.mjs flash", "node bridge/table.mjs flash --image firmware/build/public/organics-ai-table.bin",
   'node bridge/table.mjs flash --restore ~/Library/"Application Support"/"Organics AI Table"/backup/<name>.bin', "node bridge/table.mjs uninstall", 'open ~/Applications/"AI Table.app"',
 ];
 test("the commands for the person are marked and work in a new terminal, all others are harmless", () => {
@@ -172,7 +172,7 @@ test("the commands for the person are marked and work in a new terminal, all oth
   for (const name of NAMES) {
     const text = skill(name);
     for (const { at, code } of blocks(text, "sh")) {
-      const marked = text.slice(0, at).trimEnd().split("\n").at(-1).includes("**The person runs:**"), lines = code.trimEnd().split("\n").map((line) => line.trim());
+      const marked = /\*\*the person runs:\*\*/i.test(text.slice(0, at).trimEnd().split("\n").at(-1)), lines = code.trimEnd().split("\n").map((line) => line.trim());
       if (marked && !lines[0].startsWith("open ")) assert.equal(lines.shift(), 'cd "<project folder>"', name);
       for (const line of lines) {
         assert.ok((marked ? FOR_PERSON : FOR_AGENT).includes(line), `${name}: ${line}`);

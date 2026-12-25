@@ -14,12 +14,11 @@ The firmware is the program on the display. It draws what the Mac sends and repo
 
 This firmware is only for the **Waveshare ESP32-S3-Touch-LCD-4.3C**. The chip does not say which display it is in. `flash` checks the chip, the serial number and the 16 MB of memory, but it cannot tell apart two displays with the same chip. Look at the label. Models with a similar name, for example without the C, are something else.
 
-<!-- release -->
-**There is no release yet.** `node bridge/table.mjs flash` without a file says so and ends. Until then you need a firmware file that you built yourself.
+You do not have to build anything. `node bridge/table.mjs flash` loads the finished firmware from the [releases](https://github.com/organicspline/organics-ai-table/releases) of this project and compares it with the checksum in `firmware/release.json`. If it does not match, nothing is written.
 
 ## Building it yourself
 
-You need [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html) v5.5.x, the development tools of Espressif. We use v5.5.5. It takes several GB and some time. The short version for macOS with [Homebrew](https://brew.sh), the linked page has the long one:
+This is optional. You need [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html) v5.5.x, the development tools of Espressif. We use v5.5.5. It takes several GB and some time. The short version for macOS with [Homebrew](https://brew.sh), the linked page has the long one:
 
 ```sh
 brew install cmake ninja dfu-util python3
@@ -47,6 +46,12 @@ The same source gave the same file in different folders on one Mac. The file tha
 ## Writing it to the display
 
 Quit the app first. Then:
+
+```sh
+node bridge/table.mjs flash
+```
+
+For a file that you built yourself:
 
 ```sh
 node bridge/table.mjs flash --image firmware/build/public/organics-ai-table.bin

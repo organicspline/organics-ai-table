@@ -106,8 +106,7 @@ Qué ayuda:
 - **Las Command Line Tools de Apple**, para `git` y para compilar la pequeña app con el bloqueo de la pantalla: `xcode-select --install`
 - Opcional: Tailscale para otros equipos. Para la voz, un chip de Apple, Homebrew y unos 3 GB de espacio.
 
-<!-- release -->
-**Todavía no hay un firmware listo para descargar.** Hasta la primera versión publicada tienes que compilarlo tú con ESP-IDF. [docs/firmware.md](docs/firmware.md) explica cómo. Para eso también necesitas [Homebrew](https://brew.sh), varios GB de espacio y algo de tiempo. Después ya no necesitas ESP-IDF.
+El firmware listo se descarga de las [versiones publicadas](https://github.com/organicspline/organics-ai-table/releases) de este proyecto y se comprueba con una suma de verificación fija. Si prefieres compilarlo tú, consulta [docs/firmware.md](docs/firmware.md#building-it-yourself).
 
 ## Configurarlo con tu agente
 
@@ -131,12 +130,10 @@ Versión corta. Cada paso con su salida y qué hacer si falla: [docs/install.md]
    node bridge/table.mjs doctor
    ```
 
-2. Instala primero ESP-IDF y define `IDF_PATH`, consulta [docs/firmware.md](docs/firmware.md#building-it-yourself). Luego conecta la pantalla, compila el firmware e instálalo en ella. La instalación tarda unos 2 o 3 minutos, casi todo por una copia de seguridad de lo que había antes.
+2. Conecta la pantalla e instala el firmware. El comando lo descarga, hace una copia de seguridad de lo que había en la pantalla y pregunta antes de escribir. Tarda unos 2 o 3 minutos, casi todo por la copia de seguridad.
 
-   <!-- release -->
    ```sh
-   firmware/build.sh image
-   node bridge/table.mjs flash --image firmware/build/public/organics-ai-table.bin
+   node bridge/table.mjs flash
    ```
 
 3. Pruébalo con agentes inventados. T3 Code no interviene y no se ejecuta nada. Termina con Ctrl+C.

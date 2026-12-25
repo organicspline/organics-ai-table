@@ -29,8 +29,9 @@ The person decides, you explain and prepare. Talk in the language of the person,
 
 ## Get the firmware file
 
-<!-- release -->
-There is no finished firmware to download yet: `version` in [firmware/release.json](../../../firmware/release.json) is `null`. So it has to be built.
+The command below loads the finished firmware that [firmware/release.json](../../../firmware/release.json) names, and checks its checksum. So normally there is nothing to do here, go on with [Write it](#write-it).
+
+Only if the person wants to build it from the source:
 
 1. That needs ESP-IDF v5.5.x, several GB, and Homebrew to install it. Look whether `IDF_PATH` is set or `~/esp/esp-idf-v5.5.5` exists. If not, **ask the user** before you install it as in [docs/firmware.md](../../../docs/firmware.md#building-it-yourself).
 2. **Ask the user** before the first build, because it downloads the display drivers. Then:
@@ -40,7 +41,7 @@ There is no finished firmware to download yet: `version` in [firmware/release.js
    firmware/build.sh image
    ```
 
-Done when it exits with 0 and the last line is a SHA-256 with the path of `firmware/build/public/organics-ai-table.bin`. If a checksum does not match, stop and report it. Do not work around it.
+The build is done when it exits with 0 and the last line is a SHA-256 with the path of `firmware/build/public/organics-ai-table.bin`. If a checksum does not match, stop and report it. Do not work around it.
 
 ## Write it
 
@@ -48,8 +49,14 @@ Done when it exits with 0 and the last line is a SHA-256 with the path of `firmw
 2. The person quits the app "AI Table" and ends any demo.
 3. Give them the command. Write the full path for `<project folder>`, their terminal opens in another one.
 
-   <!-- release -->
    **The person runs:**
+
+   ```sh
+   cd "<project folder>"
+   node bridge/table.mjs flash
+   ```
+
+   Only for a firmware that was built here, **the person runs:**
 
    ```sh
    cd "<project folder>"
