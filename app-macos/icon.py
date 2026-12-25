@@ -5,8 +5,9 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).parent
 TILES = [("Zottel", "2AA9FF"), ("Eule", "3CFFB4"), ("Ufo", "FF5C82"), ("Qualli", "11C2B6"), ("Avo", "1B5272"), ("Buh", "2AA9FF")]
-P, RIM = 13, 6   # size of one pixel of a figure, width of its dark outline
-WIDTH, HEIGHT, GAP = 244, 374, 16
+P, RIM = 12, 6   # size of one pixel of a figure, width of its dark outline
+EDGE, GAP = 52, 16   # dark border around all tiles, dark line between them
+WIDTH, HEIGHT = (824 - 2 * EDGE - 2 * GAP) // 3, (824 - 2 * EDGE - GAP) // 2
 DARK = "#1B1420"
 
 figures = {}
@@ -32,8 +33,8 @@ for i, (name, color) in enumerate(TILES):
         for x, y, c in cells:
             box = (x0 + x * P - rim, y0 + y * P - rim, x0 + x * P + P - 1 + rim, y0 + y * P + P - 1 + rim)
             t.rectangle(box, fill=DARK if rim else "#" + colors[c])
-# The tiles end at the rounded corners of the icon.
+# The outer corners follow the corners of the icon, so the border is equally wide everywhere.
 inside = Image.new("L", im.size, 0)
-ImageDraw.Draw(inside).rounded_rectangle((128, 128, 896, 896), 157, fill=255)
+ImageDraw.Draw(inside).rounded_rectangle((left0, top0, 1023 - left0, 1023 - top0), 185 - EDGE, fill=255)
 im.paste(tiles, (0, 0), Image.composite(tiles.getchannel("A"), Image.new("L", im.size, 0), inside))
 im.save(HERE / "icon.icns")
