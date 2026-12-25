@@ -11,7 +11,7 @@ import { chunksOf, decode, encode } from "./picture.mjs";
 const AGAIN = "run node firmware/tools/gallery.mjs", images = join(DOCS, "images"), project = join(DOCS, "..");
 const read = (name) => readFileSync(join(images, name));
 const files = existsSync(images) ? readdirSync(images).sort() : [];
-const SCREENS = ["title", "list", "approval", "locked", "question", "subs", "filter", "look", "sleep", "lock", "layout-large", "figures", "colors", "fonts", "social"];
+const SCREENS = ["title", "list", "approval", "locked", "question", "subs", "filter", "look", "sleep", "lock", "layout-large", "theme-monsters", "theme-treats", "theme-space", "theme-sea", "figures", "colors", "fonts", "social"];
 const WANTED = [...SCREENS, ...figureSets().map((s) => `figures-${s.id}`)].map((name) => `${name}.png`).concat("figures.gif").sort();
 
 // The names of all blocks in a GIF. Comments, plain text and foreign extensions would show up here.

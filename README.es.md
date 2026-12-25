@@ -4,9 +4,18 @@
 
 Una pequeña pantalla táctil junto a tu Mac que muestra todos tus agentes de programación en [T3 Code](https://t3.codes). Cuando uno de ellos te espera, lo ves, lees el comando y lo apruebas o lo rechazas con un dedo.
 
+> **No oficial.** Es un proyecto hecho por afición. No está vinculado a T3 Code, Anthropic, OpenAI ni Waveshare. Necesitas un Mac y T3 Code.
+
 ![La pantalla con una lista de agentes. Cada recuadro tiene una figura de píxeles, el proyecto, el estado y la duración.](docs/images/title.png)
 
-> **No oficial.** Es un proyecto hecho por afición. No está vinculado a T3 Code, Anthropic, OpenAI ni Waveshare. Necesitas un Mac y T3 Code.
+La misma lista con otros estilos. Los colores, las figuras, la letra y el diseño se eligen en la pantalla.
+
+| | |
+|---|---|
+| ![La lista con el estilo: Cíber con Monstruos.](docs/images/theme-monsters.png) | ![La lista con el estilo: Medusa con Dulces.](docs/images/theme-treats.png) |
+| Cíber con Monstruos | Medusa con Dulces |
+| ![La lista con el estilo: Abismo en el tono "Tranquilo", con Espacio.](docs/images/theme-space.png) | ![La lista con el estilo: Algas en el tono "Tranquilo", con Mar.](docs/images/theme-sea.png) |
+| Abismo en el tono "Tranquilo", con Espacio | Algas en el tono "Tranquilo", con Mar |
 
 Las páginas enlazadas están en inglés, y las imágenes también. Si hay diferencias, prevalece el [texto en inglés](README.md).
 

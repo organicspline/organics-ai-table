@@ -93,6 +93,14 @@ function createMac(command) {
 const NEW = "0300010001000001";        // as on a new display: Lagoon, Chubby, Large
 const LARGE = "0304010401000001";      // Cyber, Barlow, Large
 const TECHNICAL = "0304010401000101";  // Cyber, Barlow, Technical
+// The pictures at the top of the README, to show how different it can look
+const TITLE = "0304060401000101";       // Cyber, Classic, Barlow, Technical
+const THEMES = {
+  "theme-monsters": LARGE,
+  "theme-treats": "0303050001000001",   // Jellyfish, Treats, Chubby, Large
+  "theme-space": "0301030401010101",    // Deep sea, calm, Space, Barlow, Technical
+  "theme-sea": "0302020301010001",      // Algae, calm, Sea, Large
+};
 const CYBER = 4, BARLOW = 4;
 
 function run(program, lines, look = TECHNICAL) {
@@ -117,7 +125,8 @@ async function screens(program, dir) {
     sleep: shot(["!press 640 20"]),
     lock: shot([mac.list(1), "!press 400 240"]),
     "layout-large": shot([], NEW),
-    large: shot([], LARGE), // for title.png and social.png, no file of its own
+    ...Object.fromEntries(Object.entries(THEMES).map(([name, look]) => [name, shot([], look)])),
+    main: shot([], TITLE), // for title.png and social.png, no file of its own
   };
 }
 
@@ -244,9 +253,9 @@ export async function render() {
       if (out) throw new Error(out);
       return fromRgb565(readFileSync(raw), w, h);
     };
-    const { large, ...pictures } = await screens(program, dir);
-    pictures.title = place(draw(title()), large, 120, 120, 2);
-    pictures.social = place(draw(social(looks)), large, 440, 80);
+    const { main, ...pictures } = await screens(program, dir);
+    pictures.title = place(draw(title()), main, 120, 120, 2);
+    pictures.social = place(draw(social(looks)), main, 440, 80);
     pictures.figures = draw(allFigures(looks));
     pictures.colors = draw(allColors(looks));
     pictures.fonts = draw(allFonts(looks));

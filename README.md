@@ -4,9 +4,18 @@ English | [Deutsch](README.de.md) | [Italiano](README.it.md) | [Español](README
 
 A small touch display next to your Mac that shows all your coding agents in [T3 Code](https://t3.codes). When one of them waits for you, you see it, read the command and approve or decline it with a finger.
 
+> **Unofficial.** This is a hobby project. It is not affiliated with T3 Code, Anthropic, OpenAI or Waveshare. It needs a Mac and T3 Code.
+
 ![The display with a list of agents. Each tile has a pixel figure, the project, the status and how long it has lasted.](docs/images/title.png)
 
-> **Unofficial.** This is a hobby project. It is not affiliated with T3 Code, Anthropic, OpenAI or Waveshare. It needs a Mac and T3 Code.
+The same list in other looks. You choose colors, figures, font and layout on the display.
+
+| | |
+|---|---|
+| ![The list in the look: Cyber with Monsters.](docs/images/theme-monsters.png) | ![The list in the look: Jellyfish with Treats.](docs/images/theme-treats.png) |
+| Cyber with Monsters | Jellyfish with Treats |
+| ![The list in the look: Deep sea in the calm tone, with Space.](docs/images/theme-space.png) | ![The list in the look: Algae in the calm tone, with Sea.](docs/images/theme-sea.png) |
+| Deep sea in the calm tone, with Space | Algae in the calm tone, with Sea |
 
 - [What it can do](#what-it-can-do)
 - [What it cannot do](#what-it-cannot-do)

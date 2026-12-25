@@ -4,9 +4,18 @@
 
 Un piccolo display touch accanto al tuo Mac che mostra tutti i tuoi agenti di programmazione in [T3 Code](https://t3.codes). Quando uno di loro ti aspetta, lo vedi, leggi il comando e lo approvi o lo rifiuti con un dito.
 
+> **Non ufficiale.** È un progetto per hobby. Non è legato a T3 Code, Anthropic, OpenAI o Waveshare. Servono un Mac e T3 Code.
+
 ![Il display con un elenco di agenti. Ogni riquadro ha una figura in pixel, il progetto, lo stato e la durata.](docs/images/title.png)
 
-> **Non ufficiale.** È un progetto per hobby. Non è legato a T3 Code, Anthropic, OpenAI o Waveshare. Servono un Mac e T3 Code.
+Lo stesso elenco con altri stili. Colori, figure, carattere e layout si scelgono sul display.
+
+| | |
+|---|---|
+| ![L'elenco nello stile: Cyber con Mostri.](docs/images/theme-monsters.png) | ![L'elenco nello stile: Medusa con Dolcetti.](docs/images/theme-treats.png) |
+| Cyber con Mostri | Medusa con Dolcetti |
+| ![L'elenco nello stile: Abisso nel tono "Calmo", con Spazio.](docs/images/theme-space.png) | ![L'elenco nello stile: Alghe nel tono "Calmo", con Mare.](docs/images/theme-sea.png) |
+| Abisso nel tono "Calmo", con Spazio | Alghe nel tono "Calmo", con Mare |
 
 Le pagine collegate sono in inglese, e anche le immagini. Se questa traduzione dice qualcosa di diverso, vale il [testo inglese](README.md).
 

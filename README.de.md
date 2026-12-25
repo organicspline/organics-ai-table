@@ -4,9 +4,18 @@
 
 Ein kleines Touch-Display neben deinem Mac, das alle deine Coding-Agenten in [T3 Code](https://t3.codes) zeigt. Wartet einer auf dich, siehst du es, liest den Befehl und gibst ihn mit dem Finger frei oder lehnst ihn ab.
 
+> **Inoffiziell.** Das ist ein Hobbyprojekt. Es gehört nicht zu T3 Code, Anthropic, OpenAI oder Waveshare. Du brauchst einen Mac und T3 Code.
+
 ![Das Display mit einer Liste von Agenten. Jede Kachel zeigt eine Pixelfigur, das Projekt, den Status und die Dauer.](docs/images/title.png)
 
-> **Inoffiziell.** Das ist ein Hobbyprojekt. Es gehört nicht zu T3 Code, Anthropic, OpenAI oder Waveshare. Du brauchst einen Mac und T3 Code.
+Dieselbe Liste in anderen Looks. Farben, Figuren, Schrift und Aufbau wählst du am Display.
+
+| | |
+|---|---|
+| ![Die Liste im Look: Cyber mit Monster.](docs/images/theme-monsters.png) | ![Die Liste im Look: Qualle mit Naschen.](docs/images/theme-treats.png) |
+| Cyber mit Monster | Qualle mit Naschen |
+| ![Die Liste im Look: Tiefsee im ruhigen Ton, mit Weltall.](docs/images/theme-space.png) | ![Die Liste im Look: Algen im ruhigen Ton, mit Meer.](docs/images/theme-sea.png) |
+| Tiefsee im ruhigen Ton, mit Weltall | Algen im ruhigen Ton, mit Meer |
 
 Die verlinkten Seiten sind auf Englisch, die Bilder auch. Weicht diese Übersetzung ab, gilt der [englische Text](README.md).
 
