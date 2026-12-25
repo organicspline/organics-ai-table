@@ -2,7 +2,7 @@
 
 All notable changes for users. Versions follow [Semantic Versioning](https://semver.org). Before 1.0 a minor version can also change how something works.
 
-## Unreleased
+## 0.2.0 - 2026-12-25
 
 - Declining and stopping all agents ask first, in a layer with an exclamation mark. To stop all, a tap on that question is enough, without holding.
 - What you did is confirmed in large letters for two seconds. If something did not work, that stays until you tap it.
