@@ -58,7 +58,7 @@ typedef struct {
     agent_status_t status;
     agent_kind_t kind;
     char head[84], sub[164], text[6000];
-    struct { char name[56], hint[116]; int flags; } button[PAGE_BUTTONS];   // hint: second line, only on a question
+    struct { char name[56]; int flags; } button[PAGE_BUTTONS];
     int row_n;   // rows of the subs, otherwise text counts
     struct {
         char title[184], label[24], sober[24];

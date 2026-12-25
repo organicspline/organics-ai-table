@@ -145,8 +145,6 @@ static bool parse_page(page_t *p, const cJSON *root)
     cJSON_ArrayForEach(o, list) {
         if (p->count == PAGE_BUTTONS || !copy_int(&p->button[p->count].flags, cJSON_GetObjectItemCaseSensitive(o, "f"), 7) ||
             !copy_text(p->button[p->count].name, sizeof p->button[0].name, cJSON_GetObjectItemCaseSensitive(o, "n"))) return false;
-        const cJSON *hint = cJSON_GetObjectItemCaseSensitive(o, "h");
-        if (hint && !copy_text(p->button[p->count].hint, sizeof p->button[0].hint, hint)) return false;
         p->count++;
     }
     cJSON_ArrayForEach(o, cJSON_GetObjectItemCaseSensitive(root, "r")) {

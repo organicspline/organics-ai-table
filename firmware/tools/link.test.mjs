@@ -42,8 +42,8 @@ test("the parser of the board takes the lines of the bridge, and nothing of anot
   // A big note has a kind and a second line. An unknown kind is dropped, the plain one stays as it was.
   const big = (k) => ({ v, y: "m", b: "Hi", k, t: "More" });
   assert.deepEqual(feed(big(1), big(2), big(3), big("1"), big(0)), ["note 1 Hi: More", "note 2 Hi: More", "dropped", "dropped", "note Hi"]);
-  const question = (w) => ({ v, y: "d", x: 8, g: "claude", s: "wait", p: "P", c: "", b: "", w, a: [{ n: "No", f: 2, h: "Only no" }] });
-  assert.deepEqual(feed(pageLine(question(1)), pageLine(question(2))), ["ask 8 Only no", "dropped"]);
+  const question = (w) => ({ v, y: "d", x: 8, g: "claude", s: "wait", p: "P", c: "", b: "", w, a: [{ n: "No", f: 2 }] });
+  assert.deepEqual(feed(pageLine(question(1)), pageLine(question(2))), ["ask 8 No", "dropped"]);
   const row = { g: "codex", s: "run", t: "T", l: "tinkering", j: "working", m: 1, k: 1 };
   assert.deepEqual(feed(pageLine({ v, y: "d", x: 7, g: "claude", s: "run", p: "P", c: "", b: "", a: [], r: [row], i: 3 }), { v, y: "m", b: "Hi" }, close), ["page 7 3 working", "note Hi", "close"]);
 

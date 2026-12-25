@@ -68,7 +68,7 @@ test("locked commands have no button to approve, declining works", async () => {
     assert.ok(!s.names().includes("Freigeben"), command);
     assert.match(s.last().b, /Gesperrt am Display/);
     await s.press("Ablehnen");
-    await s.press("Anderer Weg");
+    await s.press("Andere Lösung suchen");
     assert.deepEqual(s.did("decline"), [["decline", "thr-1", "r1", "Nimm bitte einen anderen Weg."]]);
     assert.equal(s.did("approve").length, 0);
   }
@@ -543,14 +543,14 @@ test("send off: a refusal keeps the fixed reasons, free text needs the switch", 
   };
   const s = await start({ send: false });
   assert.equal(microphones(s), 0);
-  await s.press("Erst erklären");
+  await s.press("Bitte begründen");
   assert.equal(s.did("decline")[0][3], "Erkläre mir erst, warum das nötig ist.");
   const plain = await start({ send: false });
   await plain.press("Ablehnung bestätigen");
   assert.equal(plain.did("decline").length, 1);
   for (const [send, calls] of [[false, []], [true, [["decline", "thr-1", "r1", "gesprochen"]]]]) {
     const late = await start({});
-    await late.press("Grund sprechen", "rec");
+    await late.press("Ich sage dir, warum", "rec");
     late.desk.fromBoard("@end");
     await tick();
     late.config.features.send = send;
@@ -688,7 +688,7 @@ test("words of a fixed reason that were spoken still count as spoken", async () 
   s.w.heard = "Nimm bitte einen anderen Weg.";
   await s.open();
   await s.press("Ablehnen");
-  await s.press("Grund sprechen", "rec");
+  await s.press("Ich sage dir, warum", "rec");
   s.desk.fromBoard("@end");
   await tick();
   s.config.features.send = false;
@@ -841,12 +841,11 @@ test("declining is a question of its own, and the result covers the display", as
   const page = s.last();
   assert.equal(page.w, 1);
   assert.equal(page.p, "Wirklich ablehnen?");
-  assert.deepEqual(page.a.filter((b) => b.h).map((b) => b.n), ["Anderer Weg", "Erst erklären", "Später", "Grund sprechen"]);
+  assert.deepEqual(page.a.map((b) => b.n), ["Ablehnung bestätigen", "Andere Lösung suchen", "Bitte begründen", "Später", "Ich sage dir, warum", "Zurück, nichts abschicken"]);
   assert.equal(s.did("decline").length, 0);
   await s.press("Zurück");
   assert.equal(s.did("decline").length, 0);
   assert.equal(s.last().w, undefined);
-  assert.ok(s.last().a.every((b) => b.h === undefined));
   await s.press("Ablehnen");
   await s.press("Später");
   assert.match(s.did("decline")[0][3], /frag mich am Ende noch einmal/);

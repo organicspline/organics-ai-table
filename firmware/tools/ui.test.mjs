@@ -79,13 +79,13 @@ each("a new language during a recording throws it away once", (layout) => {
   assert.deepEqual(sent(...speak, "!wait 500", `!tap ${text("en-US", "rec_done")}`), ["@5 rec 11 0", "@5 end"]);
 });
 const MAIN = 2;
-const question = (x, main = MAIN) => pageLine({ v, y: "d", x, g: "claude", s: "wait", w: 1, p: "Really?", c: "Nothing sent", b: "Text", a: [{ n: "Yes", f: main, h: "Only no" }, { n: "Explain", f: 0, h: "Why" }, { n: "Other", f: 0, h: "Way" }, { n: "Later", f: 0, h: "Asks again" }, { n: "Back", f: 0, h: "Waits" }] });
-each("a question shows both lines of its buttons, and every button sends its own number once", (layout) => {
+const question = (x, main = MAIN) => pageLine({ v, y: "d", x, g: "claude", s: "wait", w: 1, p: "Really?", c: "Nothing sent", b: "Text", a: [{ n: "Yes", f: main }, { n: "Explain", f: 0 }, { n: "Other", f: 0 }, { n: "Later", f: 0 }, { n: "Back", f: 0 }] });
+each("a question shows all its buttons, and every button sends its own number once", (layout) => {
   const texts = shown([layout, list(), question(21)]);
-  for (const one of ["Really?", "Nothing sent", "Yes", "Only no", "Explain", "Why", "Later", "Asks again", "Back", "Waits"]) assert.ok(texts.includes(one), one);
+  for (const one of ["Really?", "Nothing sent", "Yes", "Explain", "Other", "Later", "Back"]) assert.ok(texts.includes(one), one);
   for (const [n, name] of ["Yes", "Explain", "Other", "Later", "Back"].entries()) assert.deepEqual(sent(layout, list(), question(21), `!tap ${name}`, "!tap Explain"), [`@5 act 21 ${n}`]);
   // Next to the buttons nothing can be pressed, not even the tiles behind the layer.
-  assert.deepEqual(sent(layout, list(), question(21), "!press 10 200", "!press 100 60"), []);
+  assert.deepEqual(sent(layout, list(), question(21), "!press 8 200", "!press 300 118"), []);
   assert.deepEqual(sent(layout, list(), question(21, MAIN | HOLD), "!tap Yes", "!down Yes", "!wait 1100", "!up"), ["@5 act 21 0"]);
   // The next normal page looks like always
   assert.deepEqual(sent(layout, list(), question(21), "!wait 900", page(22), "!wait 900", "!tap Later"), ["@5 act 22 1"]);

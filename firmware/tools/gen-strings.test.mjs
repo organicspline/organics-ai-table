@@ -119,13 +119,11 @@ test("a button to hold always shows its whole name and the hint", () => {
     assert.ok(rows * f.lineHeight(16) - (rows - 1) * 4 <= room, `${language} ${key} ${font}: ${rows} lines in ${room} px`);
   }
 });
-// The layer that asks before something happens. Same numbers as ask_button() in ui.c: names have 28 px in both layouts.
-test("the buttons of a question show their name and their second line completely", () => {
-  const half = ["reasons.other_way", "reasons.explain", "reasons.not_now"].flatMap((key) => [[`${key}.name`, "name"], [`${key}.hint`, "text_l"]]).concat([["button.speak_reason", "name"], ["hint.speak_reason", "text_l"]]);
-  const whole = ["button.confirm_no", "button.back_unsent", "button.back", "button.stop_listed"].map((key) => [key, "name"]);
-  const titles = [["head.decline", "big"], ["head.stop_all_ask", "big"], ["sub.nothing_sent", "text_l"]];
-  for (const [language, texts] of Object.entries(all)) for (const { name, ...sizes } of LAYOUTS) for (const [list, wide] of [[half, 318], [whole, 660], [titles, 588]]) for (const [key, role] of list) {
-    const text = texts[key] ?? all["en-US"][key], size = role === "name" ? 28 : sizes[role];
-    for (const font of role.startsWith("text") ? BODY : HEADS) assert.ok(fonts[font].width(text, size) <= wide, `${language} ${key} in ${name}, ${font}: ${text}`);
+// The layer that asks before something happens. Same numbers as ask_button() in ui.c, in both layouts: 38 px for the yes, 28 px for all others.
+test("the buttons of a question show their whole name", () => {
+  const half = ["reasons.other_way.name", "reasons.explain.name", "reasons.not_now.name", "button.speak_reason"], back = ["button.back_unsent", "button.back"], yes = ["button.confirm_no", "button.stop_listed"];
+  for (const [language, texts] of Object.entries(all)) for (const [list, size, wide] of [[half, 28, 342], [back, 28, 704], [yes, 38, 704], [["head.decline", "head.stop_all_ask"], 40, 628]]) for (const key of list) {
+    const text = texts[key] ?? all["en-US"][key];
+    for (const font of HEADS) assert.ok(fonts[font].width(text, size) <= wide, `${language} ${key}, ${font}: ${text}`);
   }
 });

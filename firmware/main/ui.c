@@ -163,7 +163,7 @@ static uint16_t *s_timer_px, *s_gear_px;
 static lv_obj_t *s_timer_icon, *s_gear_icon;
 static tile_t s_models[3];
 static const agent_status_t MODEL_POSE[3] = {ST_RUN, ST_DONE, ST_IDLE};   // preview in the Look menu
-static lv_font_t *f_huge;
+static lv_font_t *f_huge, *f_yes;   // yes: the button that confirms a question
 static lv_obj_t *s_ask_label, *s_snooze;
 static bool s_snoozed;   // no more blinking for those who wait right now
 static int64_t s_blink_us;   // next change of the light, 0 = no blinking
@@ -787,30 +787,22 @@ static void sign(lv_obj_t *parent, int x, int y, bool warn)
         }
 }
 
-// One size for all names, whatever the layout. Where a word alone leaves something open, a second line says what it means.
+// The yes is larger than the rest and white on a deeper red, in the calm tone too, so it stands out on the dark layer.
 static void ask_button(int x, int y, int w, int h, int n)
 {
     char text[96];
-    const char *hint = s_sheet->button[n].hint;
     int flags = s_sheet->button[n].flags;
     bool main = flags & BUTTON_MAIN;
+    const lv_font_t *f = main ? f_yes : TECH ? f_big : f_head;   // 28 in both layouts
     snprintf(text, sizeof text, flags & BUTTON_HOLD ? "%s %s" : "%s", s_sheet->button[n].name, tr(T_HOLD));
-    const lv_font_t *f[2] = {TECH ? f_big : f_head, f_text_l};
-    lv_obj_t *o = button(s_sheet_box, x, y, w, h, f[0], text, on_press, n);
+    lv_obj_t *o = button(s_sheet_box, x, y, w, h, f, text, on_press, n), *l = lv_obj_get_child(o, 0);
     paint_button(o, main);
-    if (main) lv_obj_set_style_bg_color(o, warn_color(), 0);
-    int lines = hint[0] ? 2 : 1, high = 0;
-    for (int i = 0; i < lines; i++) high += lv_font_get_line_height(f[i]);
-    for (int i = 0, at = (h - high) / 2; i < lines; at += lv_font_get_line_height(f[i++])) {
-        lv_obj_t *l = i ? lv_label_create(o) : lv_obj_get_child(o, 0);
-        if (i) lv_label_set_text(l, hint);
-        lv_obj_set_style_text_font(l, f[i], 0);
-        lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
-        lv_obj_set_size(l, w - 12, lv_font_get_line_height(f[i]));
-        lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_style_text_color(l, main ? ink_on(warn_color()) : i ? C_INK2 : C_INK, 0);
-        lv_obj_align(l, LV_ALIGN_TOP_MID, 0, at);
-    }
+    if (main) lv_obj_set_style_bg_color(o, lv_color_mix(lv_color_hex(WORLDS[0][s_look.world].status[ST_ERR]), lv_color_black(), 205), 0);
+    lv_obj_set_style_text_color(l, main ? lv_color_white() : C_INK, 0);
+    lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+    lv_obj_set_size(l, w - 8, lv_font_get_line_height(f));
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_center(l);
     if (!(flags & BUTTON_HOLD)) return;
     lv_obj_remove_event_cb(o, on_press);
     lv_obj_add_event_cb(o, on_hold, LV_EVENT_ALL, (void *)(intptr_t)n);
@@ -820,25 +812,28 @@ static void ask_button(int x, int y, int w, int h, int n)
 }
 
 // The first button is the yes, the last one leads back, all others stand between them in two columns.
-#define ASK_H 66
-#define ASK_STEP 76
+#define ASK_YES 96
+#define ASK_H 64
+#define ASK_GAP 10
 static void draw_ask(void)
 {
     s_scroll = NULL;
     darken(s_sheet_box);
-    frame(s_sheet_box, 40, 16, 720, 448, warn_color());
-    sign(s_sheet_box, 64, 36, true);
-    lv_label_set_text(label(s_sheet_box, 148, TECH ? 38 : 32, 588, lv_font_get_line_height(f_big), f_big, C_INK), s_sheet->head);
-    lv_label_set_text(label(s_sheet_box, 148, 78, 588, lv_font_get_line_height(f_text_l), f_text_l, C_INK2), s_sheet->sub);
-    int n = s_sheet->count, between = n > 2 ? n - 2 : 0, rows = (between + 1) / 2 + (n > 1) + (n > 0), top = 454 - rows * ASK_STEP;
-    if (top > 150) {   // with many buttons their second lines say enough
-        lv_obj_t *l = label(s_sheet_box, 64, 116, 672, top - 124, f_text_l, C_INK);
+    frame(s_sheet_box, 20, 12, 760, 456, warn_color());
+    sign(s_sheet_box, 44, 30, true);
+    lv_label_set_text(label(s_sheet_box, 128, TECH ? 32 : 26, 628, lv_font_get_line_height(f_big), f_big, C_INK), s_sheet->head);
+    lv_label_set_text(label(s_sheet_box, 128, 72, 628, lv_font_get_line_height(f_text_l), f_text_l, C_INK2), s_sheet->sub);
+    int n = s_sheet->count, between = n > 2 ? n - 2 : 0, rows = (between + 1) / 2 + (n > 1);   // rows below the yes
+    int top = 450 - ASK_YES - rows * (ASK_H + ASK_GAP);
+    if (top > 150) {   // with many buttons there is no room, and they say enough
+        lv_obj_t *l = label(s_sheet_box, 44, 108, 712, top - 116, f_text_l, C_INK);
         lv_label_set_text(l, s_sheet->text);
     }
     for (int i = 0; i < n; i++) {
         bool alone = !i || i == n - 1 || (i == between && between % 2);
-        int row = !i ? 0 : i == n - 1 ? rows - 1 : (i + 1) / 2;
-        ask_button(!alone && i % 2 == 0 ? 406 : 64, top + row * ASK_STEP, alone ? 672 : 330, ASK_H, i);
+        int row = i == n - 1 ? rows : (i + 1) / 2;
+        int y = i ? top + ASK_YES + ASK_GAP + (row - 1) * (ASK_H + ASK_GAP) : top;
+        ask_button(!alone && i % 2 == 0 ? 406 : 44, y, alone ? 712 : 350, i ? ASK_H : ASK_YES, i);
     }
     show(s_sheet_box, true);
 }
@@ -1283,14 +1278,14 @@ static void build(void *arg)
     int64_t ask_until = s_ask_until;
     stop_listening(false);
     lv_obj_clean(scr);
-    lv_font_t **fonts[] = {&f_tile, &f_head, &f_big, &f_huge, &f_text, &f_text_l};
-    const int sizes[] = {G->tile, G->head, G->big, 160, G->text, G->text_l};
-    for (int i = 0; i < 6; i++) {
+    lv_font_t **fonts[] = {&f_tile, &f_head, &f_big, &f_yes, &f_huge, &f_text, &f_text_l};
+    const int sizes[] = {G->tile, G->head, G->big, 38, 160, G->text, G->text_l};
+    for (int i = 0; i < 7; i++) {
         if (*fonts[i]) lv_tiny_ttf_destroy(*fonts[i]);
         // Project names: Chubby and Slime run too wide at 20 px.
-        if (i > 3) *fonts[i] = font(TYPOS[s_look.typo].text, TYPOS[s_look.typo].text_end, sizes[i]);
+        if (i > 4) *fonts[i] = font(TYPOS[s_look.typo].text, TYPOS[s_look.typo].text_end, sizes[i]);
         else if (i == 0 && s_look.typo < 2) *fonts[i] = font(SourGummy_ExtraBold_start, SourGummy_ExtraBold_end, sizes[i]);
-        else *fonts[i] = i < 3 ? font(TYPOS[s_look.typo].head, TYPOS[s_look.typo].head_end, sizes[i])
+        else *fonts[i] = i < 4 ? font(TYPOS[s_look.typo].head, TYPOS[s_look.typo].head_end, sizes[i])
                           : font(TYPOS[s_look.typo].huge, TYPOS[s_look.typo].huge_end, sizes[i]);
     }
     lv_obj_set_style_bg_color(scr, C_GROUND, 0);

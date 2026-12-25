@@ -12,7 +12,6 @@ export const DONE = 1, FAILED = 2; // kinds of a big note
 export const MAX_TEXT = 2600;
 export const MAX_BUTTONS = 8;
 export const MAX_NAME = 26; // button label
-export const MAX_HINT = 30; // second line of a button on a question layer
 const MAX_ROWS = 24; // rows in the list of subs
 const REASONS = ["other_way", "explain", "not_now"]; // fixed reasons for a refusal, reasons.* in locales/
 const PRESETS = [1, 2, 3, 4, 5, 6, 7]; // presets.* in locales/
@@ -77,7 +76,7 @@ export function createDesk({ config, i18n, hosts, unconfirmed = () => [], keys, 
   // follow: { ref, key } ties the page to a state. When that changes, the page is drawn again.
   // rows: lines of the subs instead of text, targets: where a tap on them leads.
   // same: draws this page again with the same data, for the same request.
-  // ask: a question before something happens. head is then the question, and buttons may have a hint.
+  // ask: a question before something happens. head is then the question.
   function show(spec, same) {
     const { head, sub = "", text = "", buttons, agent = "other", status = "idle", follow = null, rows: lines, targets = [], ask = false } = spec;
     if (!isOpen()) return;
@@ -85,7 +84,7 @@ export function createDesk({ config, i18n, hosts, unconfirmed = () => [], keys, 
     page = { nonce: random(), buttons: list, follow, targets, same };
     send(pageLine({
       v: PROTOCOL, y: "d", x: page.nonce, g: agent, s: status, p: cleanText(head, 40), c: cleanText(sub, 80), b: text,
-      a: list.map(({ name, flags = 0, hint }) => ({ n: cleanText(name, MAX_NAME), f: flags, h: ask && hint ? cleanText(hint, MAX_HINT) : undefined })), r: lines,
+      a: list.map(({ name, flags = 0 }) => ({ n: cleanText(name, MAX_NAME), f: flags })), r: lines,
       w: ask ? 1 : undefined, // a layer with an exclamation mark
       i: lines && keys.keyOf({ host: follow.ref.host, t: { id: follow.ref.threadId } }), // tells the board which list it is
     }));
@@ -281,8 +280,8 @@ export function createDesk({ config, i18n, hosts, unconfirmed = () => [], keys, 
       ...face(row), ask: true, head: t("head.decline"), sub: t("sub.nothing_sent"), text: t(feedback ? "page.decline_with_reason" : "page.decline_plain"),
       buttons: [
         { name: t("button.confirm_no"), flags: MAIN, run: () => decline() },
-        ...(feedback ? REASONS.map((fixed) => ({ name: t(`reasons.${fixed}.name`), hint: t(`reasons.${fixed}.hint`), run: () => decline({ fixed }) })) : []),
-        feedback && on("send") && canRecord() && { name: t("button.speak_reason"), hint: t("hint.speak_reason"), flags: MIC, spoken: (text) => confirmText(row, text, "button.send_reason", () => decline(text), ref) },
+        ...(feedback ? REASONS.map((fixed) => ({ name: t(`reasons.${fixed}.name`), run: () => decline({ fixed }) })) : []),
+        feedback && on("send") && canRecord() && { name: t("button.speak_reason"), flags: MIC, spoken: (text) => confirmText(row, text, "button.send_reason", () => decline(text), ref) },
         { name: t("button.back_unsent"), run: () => openThread(ref) },
       ],
       follow: { ref, key: stateKey(row) },
