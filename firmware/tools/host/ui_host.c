@@ -9,7 +9,7 @@ static int s_paper_w, s_paper_h;
 void host_paper(int w, int h, uint32_t color)
 {
     free(s_paper);
-    s_paper = malloc((s_paper_w = w) * (s_paper_h = h) * 2);
+    s_paper = malloc((size_t)(s_paper_w = w) * (s_paper_h = h) * 2);
     for (int i = 0; i < w * h; i++) s_paper[i] = lv_color_to_u16(lv_color_hex(color));
 }
 const uint16_t *host_paper_pixels(int *count) { *count = s_paper_w * s_paper_h; return s_paper; }
@@ -51,7 +51,7 @@ void host_text(int x, int y, int w, char align, int typo, int face, int size, ui
 void host_figure(int x, int y, int set, int kind, int status, int tick, int scale, int zoom, uint32_t background)
 {
     int size = 16 * scale + 8;
-    uint16_t *px = malloc(size * size * 2);
+    uint16_t *px = malloc((size_t)size * size * 2);
     mascot_draw(px, &SETS[set].fig[kind], status, tick < 0 ? (mascot_pose_t){0} : mascot_pose(status, tick, 0), lv_color_hex(background), scale);
     for (int j = 0; j < size * zoom; j++)
         for (int i = 0; i < size * zoom; i++) s_paper[(y + j) * s_paper_w + x + i] = px[j / zoom * size + i / zoom];

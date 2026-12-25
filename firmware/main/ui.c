@@ -1084,7 +1084,7 @@ static lv_obj_t *button(lv_obj_t *parent, int x, int y, int w, int h, const lv_f
 
 static uint16_t *pixels(uint16_t *px, int size)
 {
-    if (!px) px = heap_caps_aligned_calloc(64, size * size, 2, MALLOC_CAP_SPIRAM);
+    if (!px) px = heap_caps_aligned_calloc(64, (size_t)size * size, 2, MALLOC_CAP_SPIRAM);
     ESP_ERROR_CHECK(px ? ESP_OK : ESP_ERR_NO_MEM);
     return px;
 }
