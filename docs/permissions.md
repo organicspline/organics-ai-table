@@ -169,7 +169,7 @@ To remove one, delete its id from `peers` in the settings file. The app notices 
 
 ## Revoking access
 
-**Fastest: quit the app "AI Table"** with Cmd+Q, or press Ctrl+C where `start` runs. That ends the connection at once, stops everything the display can do and revokes the access on this Mac. The agents themselves go on. A "Continue at ..." that you set on the display stays in T3 Code. Cancel it there. We have not tried how.
+**Fastest: quit the app "AI Table"** with Cmd+Q, or press Ctrl+C where `start` runs. That ends the connection at once, stops everything the display can do and revokes the access on this Mac. The agents themselves go on. A "Continue at ..." that you set on the display stays in T3 Code. Cancel it there: open the thread and choose "Cancel auto-resume" in the banner about the usage limit. The name comes from the source code of T3 Code, we have not tried it.
 
 **In T3 Code:** open Settings, then "Sharing & access", and look for "Authorized clients". Revoke "Organics AI Table". Do this if the app was killed or the Mac lost power. Otherwise that access ends by itself after 8 hours. The names in the menu come from the source code of T3 Code and can differ in your version.
 

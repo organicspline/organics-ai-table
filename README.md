@@ -4,7 +4,7 @@ English | [Deutsch](README.de.md) | [Italiano](README.it.md) | [Español](README
 
 A small touch display next to your Mac that shows all your coding agents in [T3 Code](https://t3.codes). When one of them waits for you, you see it, read the command and approve or decline it with a finger.
 
-> **Unofficial.** This is a hobby project. It is not affiliated with T3 Code, Anthropic, OpenAI or Waveshare. It needs a Mac and T3 Code.
+> **Unofficial.** This is a hobby project. It is not affiliated with, endorsed by or maintained by T3 Tools, Inc. (T3 Code), Anthropic, OpenAI or Waveshare. It needs a Mac and T3 Code.
 
 ![The display with a list of agents. Each tile has a pixel figure, the project, the status and how long it has lasted.](docs/images/title.png)
 
@@ -102,7 +102,7 @@ What helps:
 - **[T3 Code](https://t3.codes)** on this Mac. Tested version: 0.1.17.
 - **Node.js 24** or newer, from [nodejs.org](https://nodejs.org).
 - **Apple's Command Line Tools**, for `git` and to build the small app with the display lock: `xcode-select --install`
-- Optional: Tailscale for other computers. For speech an Apple chip, Homebrew and about 2 GB of space.
+- Optional: Tailscale for other computers. For speech an Apple chip, Homebrew and about 3 GB of space.
 
 <!-- release -->
 **There is no finished firmware to download yet.** Until the first release you have to build it yourself with ESP-IDF. [docs/firmware.md](docs/firmware.md) shows how. For that you also need [Homebrew](https://brew.sh), several GB of space and some time. Afterwards you do not need ESP-IDF any more.
@@ -243,5 +243,7 @@ Corrections of translations, new figures and reports of commands that are judged
 ## Licenses
 
 The code is under the [Apache License 2.0](LICENSE). Fonts, drivers and other parts keep their own licenses, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [NOTICE](NOTICE). Changes between versions: [CHANGELOG.md](CHANGELOG.md)
+
+It comes without any warranty, as sections 7 and 8 of the license say. You use it at your own risk.
 
 All product names belong to their owners and are used only to say what this project works with.

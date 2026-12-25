@@ -18,7 +18,7 @@ The person decides, you explain and prepare. Talk in the language of the person,
 
 ## Cut it off now
 
-If something is going wrong, this comes first: the person quits the app "AI Table" with Cmd+Q. That stops everything the display can do. The agents go on, and so does a "Continue at ..." set on the display. Stop the agents in T3 Code, and cancel the "Continue at ..." there too. We have not tried how. After that: [revoking access](../../../docs/permissions.md#revoking-access)
+If something is going wrong, this comes first: the person quits the app "AI Table" with Cmd+Q. That stops everything the display can do. The agents go on, and so does a "Continue at ..." set on the display. Stop the agents in T3 Code, and cancel the "Continue at ..." there too: open the thread and choose "Cancel auto-resume" in the banner about the usage limit. The name comes from the source code of T3 Code, we have not tried it. After that: [revoking access](../../../docs/permissions.md#revoking-access)
 
 ## Approve by itself?
 

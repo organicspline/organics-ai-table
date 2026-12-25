@@ -3,8 +3,9 @@ Copyright 2026 organicspline
 
 Licensed under the Apache License, Version 2.0, see LICENSE.
 
-This is an unofficial project. It is not affiliated with T3 Code, Anthropic,
-OpenAI, Waveshare, Espressif or IBM.
+This is an unofficial project. It is not affiliated with, endorsed by or
+maintained by T3 Tools, Inc. (T3 Code), Anthropic, OpenAI, Apple, Waveshare,
+Espressif, Tailscale or IBM.
 
 This repository contains fonts under the SIL Open Font License 1.1, see
 firmware/main/fonts. The finished firmware also contains software by

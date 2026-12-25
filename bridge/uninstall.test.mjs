@@ -20,7 +20,7 @@ after(() => {
   rmSync(root, { recursive: true });
 });
 
-const NAME = "Organics AI Table", OURS = "de.organics.ai-table", FOREIGN = "com.example.other", CLONE = "/clone";
+const NAME = "Organics AI Table", OURS = "io.github.organicspline.ai-table", FOREIGN = "com.example.other", CLONE = "/clone";
 const P1 = "11111111-2222-4333-8444-555555555555", P2 = "22222222-2222-4333-8444-555555555555", S = (n) => `${n}0000000-2222-4333-8444-555555555555`;
 const session = (n, label, more = {}) => ({ sessionId: S(n), client: { label, deviceType: "unknown" }, issuedAt: "2026-12-24T10:00:00.000Z", ...more });
 const entry = (service, account, kind = "genp") => `keychain: "/x/login.keychain-db"\nversion: 512\nclass: "${kind}"\nattributes:\n    0x00000007 <blob>="${service}"\n    "acct"<blob>="${account}"\n    "svce"<blob>="${service}"\n    "type"<uint32>=<NULL>\n`;

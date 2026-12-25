@@ -148,7 +148,7 @@ test("speech recognition: source, size and license come first, commands only aft
   const lacks = { whisper: () => null, hasModel: () => false };
   const no = mac({ ...lacks, typed: SAVE });
   await no.run();
-  for (const part of [/pypi\.org/, /170 MB/, /huggingface\.co/, /1\.6 GB/, /MIT license/, /downloads none/]) assert.match(no.out(), part);
+  for (const part of [/pypi\.org/, /200 MB/, /huggingface\.co/, /1\.6 GB/, /MIT license/, /downloads none/]) assert.match(no.out(), part);
   assert.doesNotMatch(no.out(), /brew install/);
   assert.equal(no.saved().features.voice, true, "a no switches nothing off");
   const yes = mac({ ...lacks, typed: { ...SAVE, "Show the commands": "yes" } });

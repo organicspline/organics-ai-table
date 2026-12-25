@@ -34,7 +34,7 @@ mkdir -p -- "$target" 2>/dev/null || stop "Cannot create the folder $target. Nam
 target="$(cd -- "$target" && pwd)"
 app="$target/AI Table.app"
 if [ -e "$app" ] || [ -L "$app" ]; then
-  [ "$(plutil -extract CFBundleIdentifier raw -o - "$app/Contents/Info.plist" 2>/dev/null)" = de.organics.ai-table ] ||
+  [ "$(plutil -extract CFBundleIdentifier raw -o - "$app/Contents/Info.plist" 2>/dev/null)" = io.github.organicspline.ai-table ] ||
     stop "$app does not belong to this project, nothing changed"
 fi
 
@@ -71,7 +71,7 @@ xcrun swiftc -O -o "$c/Helpers/AI Table" "$tmp/main.swift" "$here/lock-state.swi
 rm -f "$c/Resources/Assets.car"
 plutil -remove CFBundleIconName "$c/Info.plist" >/dev/null 2>&1 || true
 plutil -replace CFBundleIconFile -string applet "$c/Info.plist"
-plutil -replace CFBundleIdentifier -string de.organics.ai-table "$c/Info.plist"
+plutil -replace CFBundleIdentifier -string io.github.organicspline.ai-table "$c/Info.plist"
 plutil -replace CFBundleName -string "AI Table" "$c/Info.plist"
 # Both paths are data in this file. main.applescript reads them and quotes them for the shell.
 plutil -replace OrganicsCloneFolder -string "$clone" "$c/Info.plist"

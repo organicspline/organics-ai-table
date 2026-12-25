@@ -50,7 +50,7 @@ test("builds from and into a folder with a hostile name, and stores both paths a
   assert.equal(info("OrganicsCloneFolder"), clone);
   const node = info("OrganicsNode");
   assert.equal(realpathSync(node), realpathSync(process.execPath));
-  assert.equal(info("CFBundleIdentifier"), "de.organics.ai-table");
+  assert.equal(info("CFBundleIdentifier"), "io.github.organicspline.ai-table");
   assert.equal(info("CFBundleName"), "AI Table");
   assert.equal(run("/usr/bin/codesign", ["--verify", "--deep", "--strict", app]).status, 0);
   assert.deepEqual(readFileSync(join(app, "Contents/Resources/applet.icns")), readFileSync(here("icon.icns")));
@@ -181,7 +181,7 @@ test("whatever fails, the old app stays as it was and the next build works", { s
     assert.notEqual(status, 0);
     assert.match(stderr, words);
     assert.ok(existsSync(mark), name);
-    assert.equal(info("CFBundleIdentifier"), "de.organics.ai-table");
+    assert.equal(info("CFBundleIdentifier"), "io.github.organicspline.ai-table");
     assert.deepEqual(readdirSync(target), ["AI Table.app"], "nothing left over");
   };
   fails("codesign", "echo no signature; exit 1", /no signature/);

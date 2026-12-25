@@ -44,7 +44,7 @@ From the first release on, `table.mjs flash` also loads the firmware from the re
 
 GitHub sends downloads on to a file server of its own, at the moment `release-assets.githubusercontent.com`.
 
-`setup` downloads nothing. For speech recognition it shows you three commands that you can run yourself. They load from Homebrew, from `pypi.org` (mlx-whisper, about 170 MB) and from `huggingface.co` (the model `mlx-community/whisper-large-v3-turbo`, 1.6 GB). If Python 3.12 is missing, uv downloads that too. When the display runs mlx-whisper later, it does so with the setting `HF_HUB_OFFLINE=1`, so it does not look for a newer model.
+`setup` downloads nothing. For speech recognition it shows you three commands that you can run yourself. They load from Homebrew, from `pypi.org` (mlx-whisper, about 200 MB) and from `huggingface.co` (the model `mlx-community/whisper-large-v3-turbo`, 1.6 GB). If Python 3.12 is missing, uv downloads that too. When the display runs mlx-whisper later, it does so with the setting `HF_HUB_OFFLINE=1`, so it does not look for a newer model.
 
 If you install ESP-IDF to build the firmware, that has downloads of its own.
 
@@ -70,7 +70,7 @@ The project gets its accesses from the command `t3` on your Mac. All of them are
 
 The access for this Mac is only in memory and is passed on through a pipe, so it does not appear in the list of processes. Accesses to other computers are in the keychain. Treat them as readable for every program that runs with your user account.
 
-T3 Code has no smaller right than "operate" for approving. It would allow more than the display offers.
+T3 Code has no smaller right than "operate" for approving. It allows far more than the display offers: whoever has such an access can run commands with your user rights. Treat it like a password.
 
 ## What does not use the network
 

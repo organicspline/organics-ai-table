@@ -6,7 +6,7 @@ Every agent on the display has a figure. The figure tells you which kind of agen
 | Set | Claude | Codex | Other agents |
 | --- | --- | --- | --- |
 | [Monsters](#monsters) | Zottel | Blitz | Glubsch |
-| [Sea](#sea) | Zwicker | Tropf | Qualli |
+| [Sea](#sea) | Qualli | Tropf | Zwicker |
 | [Space](#space) | Ufo | Ringo | Marsi |
 | [Ghosts](#ghosts) | Buh | Kuerbi | Flatter |
 | [Treats](#treats) | Donni | Pilzi | Avo |
@@ -34,7 +34,7 @@ The color behind a figure depends on the state and on the colors you choose. The
 
 ## Sea
 
-![The set Sea: Zwicker for Claude, Tropf for Codex and Qualli for other agents, each in the states working, waiting, done, error and idle](images/figures-sea.png)
+![The set Sea: Qualli for Claude, Tropf for Codex and Zwicker for other agents, each in the states working, waiting, done, error and idle](images/figures-sea.png)
 
 ## Space
 

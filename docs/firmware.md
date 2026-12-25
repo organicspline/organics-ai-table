@@ -72,7 +72,7 @@ The backups are in `~/Library/Application Support/Organics AI Table/backup`. Eve
 
 ## When it was interrupted
 
-The display is not broken. It may stay dark, but you can write it again at any time. Run the same command again.
+This normally does not damage the display. It may stay dark, but as a rule you can write it again. Run the same command again.
 
 If the display does not answer:
 

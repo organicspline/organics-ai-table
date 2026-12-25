@@ -4,7 +4,7 @@
 
 Un piccolo display touch accanto al tuo Mac che mostra tutti i tuoi agenti di programmazione in [T3 Code](https://t3.codes). Quando uno di loro ti aspetta, lo vedi, leggi il comando e lo approvi o lo rifiuti con un dito.
 
-> **Non ufficiale.** È un progetto per hobby. Non è legato a T3 Code, Anthropic, OpenAI o Waveshare. Servono un Mac e T3 Code.
+> **Non ufficiale.** È un progetto per hobby. Non è affiliato a T3 Tools, Inc. (T3 Code), Anthropic, OpenAI o Waveshare, né approvato o gestito da loro. Servono un Mac e T3 Code.
 
 ![Il display con un elenco di agenti. Ogni riquadro ha una figura in pixel, il progetto, lo stato e la durata.](docs/images/title.png)
 
@@ -104,7 +104,7 @@ Che cosa aiuta:
 - **[T3 Code](https://t3.codes)** su questo Mac. Versione provata: 0.1.17.
 - **Node.js 24** o più recente, da [nodejs.org](https://nodejs.org).
 - **I Command Line Tools di Apple**, per `git` e per creare la piccola app con il blocco del display: `xcode-select --install`
-- Facoltativo: Tailscale per altri computer. Per la voce servono un chip Apple, Homebrew e circa 2 GB di spazio.
+- Facoltativo: Tailscale per altri computer. Per la voce servono un chip Apple, Homebrew e circa 3 GB di spazio.
 
 <!-- release -->
 **Non c'è ancora un firmware pronto da scaricare.** Fino alla prima versione pubblicata devi compilarlo tu con ESP-IDF. [docs/firmware.md](docs/firmware.md) spiega come. Ti servono anche [Homebrew](https://brew.sh), diversi GB di spazio e un po' di tempo. Dopo, ESP-IDF non serve più.
@@ -245,5 +245,7 @@ Le cose più utili sono correzioni delle traduzioni, nuove figure e segnalazioni
 ## Licenze
 
 Il codice è distribuito con la [Apache License 2.0](LICENSE). Caratteri, driver e altre parti mantengono le proprie licenze, vedi [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) e [NOTICE](NOTICE). Modifiche tra le versioni: [CHANGELOG.md](CHANGELOG.md)
+
+Non c'è alcuna garanzia, vedi le sezioni 7 e 8 della licenza. Lo usi a tuo rischio.
 
 Tutti i nomi di prodotto appartengono ai loro proprietari e sono usati solo per dire con che cosa funziona questo progetto.

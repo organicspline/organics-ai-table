@@ -4,6 +4,7 @@ useDefault = true
 
 # gitleaks only gets contents from the scan, no file names. In v8.30.1 these four rules only look at certain file names,
 # so they stand here again without that. The fifth one, pkcs12-file, only looks at the name. secret-scan.mjs does that itself.
+# The four rules below are copied from gitleaks v8.30.1, Copyright (c) 2019 Zachary Rice, MIT license, see THIRD_PARTY_NOTICES.md.
 
 [[rules]]
 id = "freemius-secret-key-any-file"

@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Identifier, name, figure for Claude, Codex, others. The display stores the identifier: never change or reuse one.
 # The first set is the default. ui.c has the names in all languages.
-SETS = [(1, "Monster", "Zottel", "Blitz", "Glubsch"), (2, "Meer", "Zwicker", "Tropf", "Qualli"),
+SETS = [(1, "Monster", "Zottel", "Blitz", "Glubsch"), (2, "Meer", "Qualli", "Tropf", "Zwicker"),
         (3, "Weltall", "Ufo", "Ringo", "Marsi"), (4, "Geister", "Buh", "Kuerbi", "Flatter"),
         (5, "Naschen", "Donni", "Pilzi", "Avo"), (6, "Klassik", "Eule", "Robbi", "Kiesel")]
 FIELDS = ("bg", "tab", "on", "line", "ink", "sub", "wait", "err", "run", "done", "idle", "night", "num")

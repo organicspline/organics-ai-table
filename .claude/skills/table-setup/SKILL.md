@@ -155,5 +155,5 @@ Tell them three things at the end: the sleep time is behind the clock symbol, qu
   node bridge/table.mjs peers
   ```
 
-- **Speech.** Needs an Apple chip. `setup` prints three commands and what they load, about 2 GB. **Ask the user** before each one.
+- **Speech.** Needs an Apple chip. `setup` prints three commands and what they load, about 3 GB. **Ask the user** before each one.
 - **Update.** Follow [docs/install.md](../../../docs/install.md#updating). The person quits the app first. Show what is new in [CHANGELOG.md](../../../CHANGELOG.md) and **ask the user** before `git pull` and before you build the app again.

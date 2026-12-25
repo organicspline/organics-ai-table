@@ -4,7 +4,7 @@
 
 Ein kleines Touch-Display neben deinem Mac, das alle deine Coding-Agenten in [T3 Code](https://t3.codes) zeigt. Wartet einer auf dich, siehst du es, liest den Befehl und gibst ihn mit dem Finger frei oder lehnst ihn ab.
 
-> **Inoffiziell.** Das ist ein Hobbyprojekt. Es gehört nicht zu T3 Code, Anthropic, OpenAI oder Waveshare. Du brauchst einen Mac und T3 Code.
+> **Inoffiziell.** Das ist ein Hobbyprojekt. Es gehört nicht zu T3 Tools, Inc. (T3 Code), Anthropic, OpenAI oder Waveshare und wird von ihnen weder unterstützt noch betreut. Du brauchst einen Mac und T3 Code.
 
 ![Das Display mit einer Liste von Agenten. Jede Kachel zeigt eine Pixelfigur, das Projekt, den Status und die Dauer.](docs/images/title.png)
 
@@ -104,7 +104,7 @@ Was hilft:
 - **[T3 Code](https://t3.codes)** auf diesem Mac. Getestete Version: 0.1.17.
 - **Node.js 24** oder neuer, von [nodejs.org](https://nodejs.org).
 - **Apples Command Line Tools** (Befehlszeilen-Werkzeuge), für `git` und um die kleine App mit der Display-Sperre zu bauen: `xcode-select --install`
-- Freiwillig: Tailscale für andere Rechner. Zum Sprechen ein Apple-Chip, Homebrew und etwa 2 GB Platz.
+- Freiwillig: Tailscale für andere Rechner. Zum Sprechen ein Apple-Chip, Homebrew und etwa 3 GB Platz.
 
 <!-- release -->
 **Eine fertige Firmware zum Herunterladen gibt es noch nicht.** Bis zur ersten Veröffentlichung musst du sie mit ESP-IDF selbst bauen. Wie das geht, steht in [docs/firmware.md](docs/firmware.md). Dafür brauchst du auch [Homebrew](https://brew.sh), mehrere GB Platz und etwas Zeit. Danach brauchst du ESP-IDF nicht mehr.
@@ -245,5 +245,7 @@ Am meisten helfen Korrekturen an Übersetzungen, neue Figuren und Hinweise auf B
 ## Lizenzen
 
 Der Code steht unter der [Apache License 2.0](LICENSE). Schriften, Treiber und andere Teile behalten ihre eigenen Lizenzen, siehe [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) und [NOTICE](NOTICE). Änderungen zwischen den Versionen: [CHANGELOG.md](CHANGELOG.md)
+
+Es gibt keine Gewährleistung, siehe Abschnitte 7 und 8 der Lizenz. Du nutzt es auf eigenes Risiko.
 
 Alle Produktnamen gehören ihren Eigentümern und stehen hier nur, um zu sagen, womit dieses Projekt funktioniert.

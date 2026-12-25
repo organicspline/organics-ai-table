@@ -39,7 +39,7 @@ This is a hobby project. There is no promised time for an answer and no reward. 
 
 ## Something is wrong right now
 
-Quit the app "AI Table". That stops everything the display can do, at once. Then [revoke the access](docs/permissions.md#revoking-access). The agents themselves go on, so stop those in T3 Code. A "Continue at ..." that you set on the display stays in T3 Code too. Cancel it there. We have not tried how.
+Quit the app "AI Table". That stops everything the display can do, at once. Then [revoke the access](docs/permissions.md#revoking-access). The agents themselves go on, so stop those in T3 Code. A "Continue at ..." that you set on the display stays in T3 Code too. Cancel it there: open the thread and choose "Cancel auto-resume" in the banner about the usage limit. The name comes from the source code of T3 Code, we have not tried it.
 
 ## When a scanner raises an alarm
 

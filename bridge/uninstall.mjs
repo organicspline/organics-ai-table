@@ -13,7 +13,7 @@ import { SERVICE, t3Auth } from "./peers.mjs";
 import { shellPath } from "./terminal.mjs";
 
 const YES = "yes"; // what a person types, the same in every language
-const BUNDLE = "de.organics.ai-table"; // as in app-macos/build-app.sh
+const BUNDLE = "io.github.organicspline.ai-table"; // as in app-macos/build-app.sh
 const CLONE = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
 const ID = /^[0-9a-f-]{36}$/;
 const NOT_FOUND = 44; // of "security"

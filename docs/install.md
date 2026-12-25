@@ -133,7 +133,7 @@ It asks for each computer. Type `yes` only for those where the display may appro
 
 ## Speech
 
-Optional, and only on Macs with an Apple chip. `setup` shows three commands and explains what they load: about 170 MB of Python packages and a model with 1.6 GB, and in addition ffmpeg and uv through Homebrew. It does not run them. The Python packages are fixed to a version and a date, the rest is always the newest. We have not run these commands exactly as they are shown.
+Optional, and only on Macs with an Apple chip. `setup` shows three commands and explains what they load: about 200 MB of Python packages and a model with 1.6 GB, and in addition ffmpeg and uv through Homebrew. It does not run them. The Python packages are fixed to a version and a date, the rest is always the newest. We have not run these commands exactly as they are shown.
 
 Without them only the buttons for speaking are missing. Reading aloud works on every Mac.
 

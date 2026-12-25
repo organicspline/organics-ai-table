@@ -4,7 +4,7 @@
 
 Una pequeña pantalla táctil junto a tu Mac que muestra todos tus agentes de programación en [T3 Code](https://t3.codes). Cuando uno de ellos te espera, lo ves, lees el comando y lo apruebas o lo rechazas con un dedo.
 
-> **No oficial.** Es un proyecto hecho por afición. No está vinculado a T3 Code, Anthropic, OpenAI ni Waveshare. Necesitas un Mac y T3 Code.
+> **No oficial.** Es un proyecto hecho por afición. No está afiliado a T3 Tools, Inc. (T3 Code), Anthropic, OpenAI ni Waveshare, ni cuenta con su respaldo ni su mantenimiento. Necesitas un Mac y T3 Code.
 
 ![La pantalla con una lista de agentes. Cada recuadro tiene una figura de píxeles, el proyecto, el estado y la duración.](docs/images/title.png)
 
@@ -104,7 +104,7 @@ Qué ayuda:
 - **[T3 Code](https://t3.codes)** en este Mac. Versión probada: 0.1.17.
 - **Node.js 24** o posterior, de [nodejs.org](https://nodejs.org).
 - **Las Command Line Tools de Apple**, para `git` y para compilar la pequeña app con el bloqueo de la pantalla: `xcode-select --install`
-- Opcional: Tailscale para otros equipos. Para la voz, un chip de Apple, Homebrew y unos 2 GB de espacio.
+- Opcional: Tailscale para otros equipos. Para la voz, un chip de Apple, Homebrew y unos 3 GB de espacio.
 
 <!-- release -->
 **Todavía no hay un firmware listo para descargar.** Hasta la primera versión publicada tienes que compilarlo tú con ESP-IDF. [docs/firmware.md](docs/firmware.md) explica cómo. Para eso también necesitas [Homebrew](https://brew.sh), varios GB de espacio y algo de tiempo. Después ya no necesitas ESP-IDF.
@@ -245,5 +245,7 @@ Lo que más ayuda son correcciones de las traducciones, figuras nuevas y avisos 
 ## Licencias
 
 El código está bajo la [Apache License 2.0](LICENSE). Los tipos de letra, los controladores y otras partes conservan sus propias licencias, consulta [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) y [NOTICE](NOTICE). Cambios entre versiones: [CHANGELOG.md](CHANGELOG.md)
+
+No hay ninguna garantía, consulta las secciones 7 y 8 de la licencia. Lo usas bajo tu propia responsabilidad.
 
 Todos los nombres de productos pertenecen a sus dueños y solo se usan para decir con qué funciona este proyecto.

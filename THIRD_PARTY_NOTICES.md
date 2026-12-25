@@ -9,7 +9,7 @@ The code of this project is under the [Apache License 2.0](LICENSE). It uses the
 
 ## In this repository
 
-Only fonts and the text of the Code of Conduct come from others. The Code of Conduct names its source at its end. All fonts are under the SIL Open Font License 1.1, and the license text lies next to each one in [firmware/main/fonts](firmware/main/fonts). They were reduced to the characters the display needs, some to one weight or only the digits.
+Only fonts, the text of the Code of Conduct and four rules in [tools/gitleaks.toml](tools/gitleaks.toml) come from others. The Code of Conduct names its source at its end. All fonts are under the SIL Open Font License 1.1, and the license text lies next to each one in [firmware/main/fonts](firmware/main/fonts). They were reduced to the characters the display needs, some to one weight or only the digits.
 
 | Files | Copyright | License text |
 |---|---|---|
@@ -26,6 +26,8 @@ Organics Mono and Organics Sans are changed copies of IBM Plex Mono and IBM Plex
 
 The patch [firmware/patches/lvgl-stack.patch](firmware/patches/lvgl-stack.patch) quotes a few lines of the Waveshare file it changes.
 
+Four rules in [tools/gitleaks.toml](tools/gitleaks.toml) are copied from [gitleaks](https://github.com/gitleaks/gitleaks) v8.30.1, Copyright (c) 2019 Zachary Rice, under the [MIT license](#mit). Only their names were changed.
+
 ## In the finished firmware
 
 A firmware file contains the fonts above and compiled code of these parts. Whoever passes on such a file has to pass on these notices too.
@@ -37,6 +39,7 @@ A firmware file contains the fonts above and compiled code of these parts. Whoev
 | [LVGL](https://github.com/lvgl/lvgl) | 9.2.0, from the same source | 2021 LVGL Kft | [MIT](#lvgl) |
 | stb_truetype (with changes by htcw) and stb_rect_pack, in LVGL | 1.26, 1.01 | 2017 Sean Barrett | [MIT](#mit) or public domain |
 | printf, in LVGL | - | 2014-2019 Marco Paland, PALANDesign Hannover | [MIT](#mit) |
+| Cubic bezier calculation, in LVGL (from [bezier-easing](https://github.com/gre/bezier-easing)) | - | 2014 Gaëtan Renaudeau | [MIT](#mit) |
 | Montserrat Medium 14, the built-in font of LVGL | 7.200 | Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat) | SIL OFL 1.1 |
 | Symbols from Font Awesome 5 Free in the same font | 5 | Fonticons, Inc. | SIL OFL 1.1 |
 | [ESP-IDF](https://github.com/espressif/esp-idf) with its bootloader | v5.5.5 | 2015-2023 Espressif Systems | Apache-2.0 |
@@ -71,7 +74,7 @@ None of this is in this repository or in the firmware. [docs/network.md](docs/ne
 
 ### MIT
 
-The copyright lines are in the table above.
+The copyright lines are above, in the table or next to the part.
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining a copy
