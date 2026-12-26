@@ -37,7 +37,7 @@ The project opens no port of its own. Nobody can connect to it from outside.
 | Address | When | What |
 |---|---|---|
 | `https://github.com/espressif/esptool/releases/download/v5.7.0/` | first `table.mjs flash` | the flash program of Espressif, about 60 MB on Apple chips, with a fixed checksum. Later runs use the saved copy. |
-| `https://github.com/organicspline/organics-ai-table/releases/download/v0.1.0/organics-ai-table.bin` | `table.mjs flash` without a file of your own | the firmware for the display, about 1 MB, with the fixed checksum in `firmware/release.json` |
+| `https://github.com/organicspline/organics-ai-table/releases/download/v0.2.0/organics-ai-table.bin` | `table.mjs flash` without a file of your own | the firmware for the display, about 1 MB, with the fixed checksum in `firmware/release.json` |
 | `https://github.com/waveshareteam/ESP32-S3-Touch-LCD-4.3C.git` | first `firmware/build.sh` | display drivers and LVGL, exactly commit `d3ad460`, about 18 MB, with a fixed checksum |
 
 GitHub sends downloads on to a file server of its own, at the moment `release-assets.githubusercontent.com`.
