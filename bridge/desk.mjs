@@ -542,7 +542,7 @@ export function createDesk({ config, i18n, hosts, unconfirmed = () => [], keys, 
     const targets = running.map((r) => ({ ref: refOf(r), runId: r.t.activeRunId ?? r.t.latestRunId }));
     let stopped = 0;
     const count = [agents.length !== 0 && t("count.agents", { count: agents.length }), subs.length !== 0 && t("count.subs", { count: subs.length })].filter(Boolean).join(", ");
-    show({ ask: true, status: "err", head: t("head.stop_all_ask"), sub: count, text: t("page.stop_all", { list: listed(running, 4) }), buttons: [{ name: t("button.stop_listed"), flags: MAIN, run: () => perform("stop_all", async () => {
+    show({ ask: true, status: "err", head: t("head.stop_all_ask"), sub: count, text: t("page.stop_all", { list: listed(running, 4) }), buttons: [{ name: t("button.stop_listed", { count: running.length }), flags: MAIN, run: () => perform("stop_all", async () => {
       need("stop");
       // only exactly the runs from the preview
       const results = await Promise.allSettled(targets.map(async ({ ref, runId }) => {

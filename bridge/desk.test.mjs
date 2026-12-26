@@ -241,7 +241,7 @@ test("stop all stops only runs from the preview", async () => {
   await s.press("Alle stoppen");
   s.update(run("neu"));
   s.update({ ...run("b"), activeRunId: "anderer" });
-  await s.press("Alle aus der Liste");
+  await s.press("Ja, alle 2 stoppen");
   assert.deepEqual(s.did("stop"), [["stop", "a", "run-a"]]);
 });
 test("decisions come one after the other, Later skips one", async () => {
@@ -443,7 +443,7 @@ test("stop off: neither one nor all", async () => {
   all.desk.fromBoard("@menu");
   await all.press("Alle stoppen");
   all.config.features.stop = false;
-  await all.press("Alle aus der Liste");
+  await all.press("Ja, stoppen");
   for (const w of [one, all]) {
     assert.equal(w.did("stop").length, 0);
     assert.match(lastNote(w), /abgeschaltet/);
@@ -582,7 +582,7 @@ test("stop all: a switch that goes off on the way is named, a real failure still
     await s.press("Alle stoppen");
     const { stop } = s.host.actions;
     s.host.actions.stop = (...args) => ((s.config.features.stop = false), (s.w.fail = fail), stop(...args));
-    await s.press("Alle aus der Liste");
+    await s.press("Ja, alle 2 stoppen");
     assert.equal(s.did("stop").length, 1);
     assert.match(lastNote(s), expected);
   }
@@ -870,6 +870,19 @@ test("stopping all happens only after the question", async () => {
   await s.press("Zurück");
   assert.equal(s.did("stop").length, 0);
   await s.press("Alle stoppen");
-  await s.press("Alle aus der Liste");
+  await s.press("Ja, stoppen");
   assert.equal(s.did("stop").length, 1);
+});
+test("the yes to stopping all says how many, also those that do not fit on the page", async () => {
+  const run = (id, extra = {}) => ({ ...running(), id, ...extra }), sub = run("sub", { lineage: { parentThreadId: "a", relationshipToParent: "subagent" } });
+  for (const [language, one, all] of [["de", "Ja, stoppen", "Ja, alle 7 stoppen"], ["en-GB", "Yes, stop", "Yes, stop all 7"], ["it", "Sì, ferma", "Sì, ferma tutti e 7"], ["es", "Sí, detener", "Sí, detener los 7"]]) {
+    for (const [threads, wanted] of [[[run("a")], one], [[..."abcdef"].map((id) => run(id)).concat(sub), all]]) {
+      const s = setup({ language, threads });
+      s.desk.fromBoard("@menu");
+      await s.press(s.i18n.t("button.stop_all"));
+      assert.equal(s.names()[0], wanted);
+      await s.press(wanted);
+      assert.equal(s.did("stop").length, threads.length);
+    }
+  }
 });

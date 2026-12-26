@@ -70,7 +70,7 @@
   "button.refresh": "Aktualisieren",
   "button.stop": "Stoppen",
   "button.stop_all": "Alle stoppen",
-  "button.stop_listed": "Alle aus der Liste stoppen",
+  "button.stop_listed": { "one": "Ja, stoppen", "other": "Ja, alle {count} stoppen" },
   "button.speak": "Sprechen",
   "button.speak_answer": "Antwort sprechen",
   "button.answer_this": "So antworten",
