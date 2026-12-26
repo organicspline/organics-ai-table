@@ -2,6 +2,12 @@
 
 All notable changes for users. Versions follow [Semantic Versioning](https://semver.org). Before 1.0 a minor version can also change how something works.
 
+## Unreleased
+
+- The button that stops all agents now says how many it stops, for example "Yes, stop all 7". Before, it spoke of a list, which sounded as if you could choose.
+
+The firmware is the same as in 0.2.0.
+
 ## 0.2.0 - 2026-12-25
 
 - Declining and stopping all agents ask first, in a layer with an exclamation mark. To stop all, a tap on that question is enough, without holding.

@@ -70,7 +70,7 @@
   "button.refresh": "Refresh",
   "button.stop": "Stop",
   "button.stop_all": "Stop all",
-  "button.stop_listed": "Stop all in the list",
+  "button.stop_listed": { "one": "Yes, stop", "other": "Yes, stop all {count}" },
   "button.speak": "Speak",
   "button.speak_answer": "Speak an answer",
   "button.answer_this": "Answer with this",

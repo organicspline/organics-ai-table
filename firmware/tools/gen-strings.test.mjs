@@ -123,7 +123,7 @@ test("a button to hold always shows its whole name and the hint", () => {
 test("the buttons of a question show their whole name", () => {
   const half = ["reasons.other_way.name", "reasons.explain.name", "reasons.not_now.name", "button.speak_reason"], back = ["button.back_unsent", "button.back"], yes = ["button.confirm_no", "button.stop_listed"];
   for (const [language, texts] of Object.entries(all)) for (const [list, size, wide] of [[half, 28, 342], [back, 28, 704], [yes, 38, 704], [["head.decline", "head.stop_all_ask"], 40, 628]]) for (const key of list) {
-    const text = texts[key] ?? all["en-US"][key];
-    for (const font of HEADS) assert.ok(fonts[font].width(text, size) <= wide, `${language} ${key}, ${font}: ${text}`);
+    const entry = texts[key] ?? all["en-US"][key];
+    for (const text of (typeof entry === "string" ? [entry] : Object.values(entry)).map((v) => v.replace("{count}", "888"))) for (const font of HEADS) assert.ok(fonts[font].width(text, size) <= wide, `${language} ${key}, ${font}: ${text}`);
   }
 });
