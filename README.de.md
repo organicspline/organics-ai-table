@@ -104,7 +104,7 @@ Was hilft:
 - **[T3 Code](https://t3.codes)** auf diesem Mac. Getestete Version: 0.1.17.
 - **Node.js 24** oder neuer, von [nodejs.org](https://nodejs.org).
 - **Apples Command Line Tools** (Befehlszeilen-Werkzeuge), für `git` und um die kleine App mit der Display-Sperre zu bauen: `xcode-select --install`
-- Freiwillig: Tailscale für andere Rechner. Zum Sprechen ein Apple-Chip, Homebrew und etwa 3 GB Platz.
+- Freiwillig: Tailscale für andere Rechner. Zum Sprechen ein Apple-Chip, Homebrew und etwa 3 GB Platz. [Was dafür geladen wird](docs/install.md#speech)
 
 Die fertige Firmware kommt aus den [Veröffentlichungen](https://github.com/organicspline/organics-ai-table/releases) dieses Projekts und wird mit einer festen Prüfsumme geprüft. Wenn du sie lieber selbst baust, steht der Weg in [docs/firmware.md](docs/firmware.md#building-it-yourself).
 
@@ -113,7 +113,7 @@ Die fertige Firmware kommt aus den [Veröffentlichungen](https://github.com/orga
 Gib das einem Coding-Agenten auf deinem Mac:
 
 ```text
-Hilf mir, https://github.com/organicspline/organics-ai-table auf diesem Mac einzurichten. Lies dort zuerst AGENTS.md und README.md, folge dem Skill table-setup, erkläre mir die Gefahren, beginne mit "node bridge/table.mjs doctor" und frag mich, bevor du etwas installierst, speicherst oder baust.
+Hilf mir, https://github.com/organicspline/organics-ai-table auf diesem Mac einzurichten. Lies zuerst AGENTS.md und README.md auf GitHub und erkläre mir die Gefahren. Frag mich dann, wo der Projektordner bleiben soll, und klone ihn dorthin. Folge dem Skill table-setup, beginne mit "node bridge/table.mjs doctor" und frag mich, bevor du etwas installierst, speicherst oder baust.
 ```
 
 Vier Schritte machst du selbst: den Sicherheitshinweis bestätigen, die Firmware schreiben, andere Rechner bestätigen und alles löschen. Bei jedem tippst du ein Wort im Terminal ein oder drückst einen Knopf in einem Fenster. Ein Agent soll dir den Befehl nennen und das Wort nicht für dich eintippen.
@@ -122,7 +122,7 @@ Vier Schritte machst du selbst: den Sicherheitshinweis bestätigen, die Firmware
 
 Die kurze Fassung. Jeder Schritt mit seiner Ausgabe und dem, was bei Fehlern hilft: [docs/install.md](docs/install.md)
 
-1. Installiere Apples Command Line Tools, falls sie fehlen: `xcode-select --install`. Hol dir dann das Projekt und prüfe deinen Mac. `doctor` ändert nichts.
+1. Öffne T3 Code und steck das Display an. Installiere Apples Command Line Tools, falls sie fehlen: `xcode-select --install`. Hol dir dann das Projekt und prüfe deinen Mac. `doctor` ändert nichts.
 
    ```sh
    git clone https://github.com/organicspline/organics-ai-table.git ~/organics-ai-table
@@ -130,7 +130,7 @@ Die kurze Fassung. Jeder Schritt mit seiner Ausgabe und dem, was bei Fehlern hil
    node bridge/table.mjs doctor
    ```
 
-2. Schließ das Display an und schreib die Firmware darauf. Der Befehl lädt sie herunter, sichert den bisherigen Inhalt des Displays und fragt vor dem Schreiben. Das dauert etwa 2 bis 3 Minuten, das meiste davon für die Sicherung.
+2. Schreib die Firmware auf das Display. Der Befehl lädt sie herunter, sichert den bisherigen Inhalt des Displays und fragt vor dem Schreiben. Das dauert etwa 2 bis 3 Minuten, das meiste davon für die Sicherung.
 
    ```sh
    node bridge/table.mjs flash
@@ -227,7 +227,9 @@ Das ist ein Hobbyprojekt ohne zugesagten Support. Du kannst [ein Issue öffnen](
 
 ## Entfernen
 
-Beende zuerst die App. Willst du die alte Firmware zurück, schreib sie jetzt mit `node bridge/table.mjs flash --restore` und dem Namen der Sicherung. Führ dann das hier aus:
+Beende zuerst die App. Willst du die alte Firmware zurück, schreib sie jetzt mit `node bridge/table.mjs flash --restore` und dem ganzen Pfad der Sicherung, der Name allein reicht nicht. Die Sicherungen liegen in `~/Library/Application Support/Organics AI Table/backup`. [So geht es zurück](docs/firmware.md#going-back)
+
+Führ dann das hier aus:
 
 ```sh
 node bridge/table.mjs uninstall

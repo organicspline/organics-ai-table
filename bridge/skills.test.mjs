@@ -124,6 +124,7 @@ const ASKS = {
     "to install Node",
     "where the project folder may stay, because the app remembers the place",
     "before each installation",
+    "whether the display has ever shown the list of agents or the demo of this project",
     "whether made-up agents appear and whether holding \"Approve\" worked",
     "for the language (`en-US`, `en-GB`, `de`, `it`, `es`), a name for this Mac on the display (at most 12 characters), and what the display should not be able to do",
     "whether it may be saved",

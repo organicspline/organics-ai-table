@@ -30,37 +30,43 @@ export async function main([name, ...args], {
   signal = new AbortController().signal, ask = (question) => askLine(question, signal), interactive = atTerminal(),
 } = {}) {
   const { t } = i18n;
-  const usage = (...rest) => (say(t("log.usage", { command: command(...rest) })), 1);
+  // Whoever asks for help gets it before anything else is looked at, so a command with --help never runs.
+  const asked = args.some((arg) => arg === "--help" || arg === "-h");
+  const usage = (...rest) => {
+    say(t("log.usage", { command: command(...rest) }));
+    if (asked) say(t("table.help").split("\n").find((line) => line.startsWith(`${name}: `)));
+    return asked ? 0 : 1;
+  };
   // Every command except the doctor needs the right Node, and the doctor says so itself.
   const node = nodeCheck(probe, i18n);
-  if (node.state === "fail" && ["setup", "demo", "start", "peers", "flash", "uninstall"].includes(name)) return say(reportLine(node, i18n)), 1;
+  if (!asked && node.state === "fail" && ["setup", "demo", "start", "peers", "flash", "uninstall"].includes(name)) return say(reportLine(node, i18n)), 1;
 
   switch (name) {
     case "doctor":
-      return args.length ? usage("doctor") : runDoctor({ probe, i18n, say });
+      return asked || args.length ? usage("doctor") : runDoctor({ probe, i18n, say });
     case "setup":
-      if (args.length && !(args.length === 2 && args[0] === "--answers")) return usage("setup", "[--answers <answers.json>]");
+      if (asked || (args.length && !(args.length === 2 && args[0] === "--answers"))) return usage("setup", "[--answers <answers.json>]");
       return runSetup({ probe, i18n, say, ask, interactive, signal, answersPath: args[1] });
     case "demo":
-      if (args.length && !(args.length === 2 && args[0] === "--serial")) return usage("demo", "[--serial <MAC>]");
+      if (asked || (args.length && !(args.length === 2 && args[0] === "--serial"))) return usage("demo", "[--serial <MAC>]");
       return demo(args);
     case "start": {
-      if (args.length) return usage("start");
+      if (asked || args.length) return usage("start");
       const guard = probe.app();
       return guard ? run("start.mjs", ["--guard", guard, "--parent", String(process.pid)]) : (say(t("table.no_app", { command: BUILD_APP })), 1);
     }
     case "peers":
-      return args.length && !(args.length === 1 && args[0] === "confirm") ? usage("peers") : run("peers.mjs", ["confirm"]);
+      return asked || (args.length && !(args.length === 1 && args[0] === "confirm")) ? usage("peers") : run("peers.mjs", ["confirm"]);
     case "flash":
-      if (args.length && !(args.length === 2 && ["--image", "--restore"].includes(args[0]) && args[1])) return usage("flash", "[--image <file.bin> | --restore <backup.bin>]");
+      if (asked || (args.length && !(args.length === 2 && ["--image", "--restore"].includes(args[0]) && args[1]))) return usage("flash", "[--image <file.bin> | --restore <backup.bin>]");
       return runFlash({ probe: flashProbe, i18n, say, ask, interactive, busy: busy ?? displayUserOrStart, signal, [args[0] === "--restore" ? "restore" : "image"]: args[1] });
     case "uninstall":
-      if (args.length && !(args.length === 1 && args[0] === "--with-backups")) return usage("uninstall", "[--with-backups]");
+      if (asked || (args.length && !(args.length === 1 && args[0] === "--with-backups"))) return usage("uninstall", "[--with-backups]");
       return runUninstall({ probe: uninstallProbe, i18n, say, ask, interactive, busy: busy ?? displayRuns, signal, withBackups: args.length === 1 });
   }
   const help = [undefined, "help", "--help", "-h"].includes(name);
   if (!help) say(t("table.unknown", { name }));
-  usage("doctor | setup | demo | start | peers | flash | uninstall");
+  say(t("log.usage", { command: command("doctor | setup | demo | start | peers | flash | uninstall") }));
   say(t("table.help"));
   return help ? 0 : 1;
 

@@ -214,13 +214,13 @@ const homeWith = (text) => {
   if (text !== undefined) writeFileSync(join(dir, "config.json"), text);
   return { ...process.env, HOME: home };
 };
-test("start and bridge end with code 1 and one clear line when settings or serial are missing or wrong", () => {
+test("start and bridge end with code 1 and a clear text when settings or serial are missing or wrong", () => {
   for (const name of ["start.mjs", "bridge.mjs"]) {
-    for (const [text, pattern] of [[undefined, /^No settings file: .*config\.json$/], ["{}", /"serial"/], ["{\n\n", /line 1\b/], ['{"serial":"x"}', /"serial"/]]) {
+    for (const [text, pattern] of [[undefined, /^No settings file: .*config\.json\nCreate it: node .*\/bridge\/table\.mjs setup$/], ["{}", /"serial"/], ["{\n\n", /line 1\b/], ['{"serial":"x"}', /"serial"/]]) {
       const { status, stdout, stderr } = spawnSync(process.execPath, [program(name), "--guard", "/nowhere"], { env: homeWith(text), encoding: "utf8", input: "", timeout: 10_000 });
       assert.equal(status, 1, `${name} ${text}`);
       assert.match(`${stdout}${stderr}`.trim(), pattern);
-      assert.equal(`${stdout}${stderr}`.trim().split("\n").length, 1);
+      assert.equal(`${stdout}${stderr}`.trim().split("\n").length, text === undefined ? 2 : 1); // the second line is the next step
     }
   }
 });
