@@ -47,7 +47,7 @@ No problem found, but the display cannot start yet. The notes name what is missi
 
 ### 3. Firmware
 
-`doctor` cannot see which firmware is on the display. A new display has the one of the manufacturer, and our demo does not appear on it. Then follow [table-flash](../table-flash/SKILL.md) and come back.
+Neither `doctor` nor you can see which firmware is on the display. **Ask the user** whether the display has ever shown the list of agents or the demo of this project. If it has, go on with the demo. If it has not, or if they are not sure, follow [table-flash](../table-flash/SKILL.md) and come back. A new display has the firmware of the manufacturer, and our demo does not appear on it.
 
 ### 4. Demo
 

@@ -7,6 +7,7 @@ import { SERIAL } from "./board.mjs";
 import { MAX_BUTTONS, MAX_NAME, MAX_TEXT } from "./desk.mjs";
 import { createI18n, LANGUAGES } from "./i18n.mjs";
 import { LIMITS } from "./state.mjs";
+import { runLine } from "./terminal.mjs";
 
 export const CONFIG_PATH = join(homedir(), "Library/Application Support/Organics AI Table/config.json");
 const allOn = (...names) => Object.freeze(Object.fromEntries(names.map((name) => [name, true])));
@@ -189,7 +190,7 @@ function readPrivate(path, readOnly) {
     return readFileSync(fd, "utf8");
   } catch (error) {
     if (error instanceof ConfigError) throw error;
-    if (error.code === "ENOENT") throw new ConfigError("file_missing", { path }, { code: "missing" });
+    if (error.code === "ENOENT") throw new ConfigError("file_missing", { path, command: runLine("table.mjs", "setup") }, { code: "missing" });
     throw new ConfigError("file_unreadable", { reason: error.code, path }, { code: "unreadable" });
   } finally {
     if (fd !== undefined) closeSync(fd);

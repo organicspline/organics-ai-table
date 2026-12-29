@@ -52,6 +52,19 @@ test("options that do not exist are refused", async () => {
     assert.match(found.out, /Usage/);
   }
 });
+test("asking a command for help explains it, runs nothing and is no mistake", async () => {
+  const asked = [["doctor", "--help"], ["setup", "-h"], ["setup", "--answers", "--help"], ["demo", "--help"], ["demo", "--serial", "-h"], ["start", "--help"], ["peers", "--help"],
+    ["flash", "--help"], ["flash", "--image", "--help"], ["flash", "--restore", "x.bin", "-h"], ["uninstall", "--help"], ["uninstall", "--with-backups", "--help"]];
+  for (const nodeVersion of ["24.0.0", "22.1.0"]) for (const args of asked) {
+    const { code, out, ran, opened } = await table(args, { probe: { nodeVersion, app: assert.fail, boards: assert.fail } });
+    assert.deepEqual([code, ran, opened], [0, [], []], args.join(" "));
+    const [usage, ...about] = out.split("\n");
+    assert.match(usage, new RegExp(`^Usage: node .*table\\.mjs ${args[0]}\\b`), args.join(" "));
+    assert.equal(about.length, 1, args.join(" "));
+    assert.ok(about[0].startsWith(`${args[0]}: `), args.join(" "));
+  }
+  assert.equal((await table(["setpu", "--help"])).code, 1);
+});
 test("the demo starts without a settings file, with the only board, and never guesses", async () => {
   const boards = (...serials) => ({ probe: { boards: () => serials.map((serial) => ({ serial })) } });
   const plain = await table(["demo"]);

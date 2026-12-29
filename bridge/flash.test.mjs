@@ -252,7 +252,7 @@ test("the display comes from the settings, or it is the only one, or somebody ch
   assert.deepEqual([known.code, port(known)], [0, "/dev/cu.usbmodem1"]);
   const chosen = await flash({ boards: [B, A], answers: ["", "3", "0", "2", "yes"] });
   assert.deepEqual([chosen.code, port(chosen)], [0, "/dev/cu.usbmodem1"]);
-  const missing = () => { throw new ConfigError("file_missing", { path: "x" }, { code: "missing" }); };
+  const missing = () => { throw new ConfigError("file_missing", { path: "x", command: "y" }, { code: "missing" }); };
   assert.equal((await flash({ change: { loadConfig: missing } })).code, 0);
   for (const options of [{ boards: [] }, { config: { serial: B } }, { boards: [A, B], answers: [null] }, { change: { loadConfig: () => { throw new ConfigError("version", {}, { code: "invalid", key: "version" }); } } }]) {
     const found = await flash(options);

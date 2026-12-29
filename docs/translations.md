@@ -88,4 +88,6 @@ On 2026-12-25 the 15 new or changed texts per language of the question layer and
 
 On 2026-12-26 `button.stop_listed` got a new text with a number in every language. It was not translated back.
 
+On 2026-12-29 `config.file_missing`, `uninstall.others`, `uninstall.others_unknown` and five passages of the READMEs changed in every language. They were not translated back.
+
 `README.de.md` was compared with `README.md` sentence by sentence. In both checks, the changed texts were not translated back again. No native speaker has read the Italian and Spanish texts.

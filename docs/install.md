@@ -28,6 +28,8 @@ There is nothing to install with npm. The project uses only what Node.js brings 
 
 ## 2. Check your Mac
 
+Open T3 Code and plug in the display first, otherwise `doctor` reports both as a problem.
+
 ```sh
 node bridge/table.mjs doctor
 ```

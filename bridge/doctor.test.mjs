@@ -9,7 +9,7 @@ import { createI18n, LANGUAGES } from "./i18n.mjs";
 
 const A = "AA:BB:CC:DD:EE:01", B = "AA:BB:CC:DD:EE:02";
 const HOME = "/Users/x";
-const missing = () => { throw new ConfigError("file_missing", { path: "/x" }, { code: "missing" }); };
+const missing = () => { throw new ConfigError("file_missing", { path: "/x", command: "y" }, { code: "missing" }); };
 const board = (serial) => ({ serial, port: "/dev/cu.usbmodem1" });
 // Everything fine. What changes something is there only to fail.
 const probe = (extra = {}) => {

@@ -144,11 +144,19 @@ test("every option in the documents exists, and every option is described", () =
       assert.ok(options.get(word)?.includes(option), `${name}: table.mjs ${word} ${option}`);
       named.add(option);
     }
-    // An option that stands alone. Only these two belong to other programs.
-    for (const [, option] of text.matchAll(/`(--[\w-]+)`/g)) assert.ok([...all, "--no-verify", "--ignore-scripts"].includes(option), `${name}: ${option}`);
+    // An option that stands alone. Every command knows --help, the other two belong to other programs.
+    for (const [, option] of text.matchAll(/`(--[\w-]+)`/g)) assert.ok([...all, "--help", "--no-verify", "--ignore-scripts"].includes(option), `${name}: ${option}`);
     for (const [, option] of text.matchAll(/notice\.mjs (--[\w-]+)/g)) assert.ok(ACCEPT.endsWith(` ${option}`), `${name}: notice.mjs ${option}`);
   }
   assert.deepEqual(all.filter((option) => !named.has(option)), []);
+});
+
+test("uninstall and docs/permissions.md name the same place in T3 Code", () => {
+  const [, place] = /open Settings, then "([^"]+)", and look for "Authorized clients"/.exec(read("docs/permissions.md"));
+  for (const code of LANGUAGES) {
+    const texts = JSON.parse(read(`locales/${code}.json`));
+    for (const key of ["uninstall.others", "uninstall.others_unknown"]) if (code !== "en-GB" || texts[key]) assert.ok(texts[key].includes(`"${place}"`), `${code}: ${key}`);
+  }
 });
 
 test("how long an access is valid stands in the documents as in the code", () => {

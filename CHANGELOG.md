@@ -5,6 +5,10 @@ All notable changes for users. Versions follow [Semantic Versioning](https://sem
 ## Unreleased
 
 - The button that stops all agents now says how many it stops, for example "Yes, stop all 7". Before, it spoke of a list, which sounded as if you could choose.
+- `--help` after a command, for example `flash --help`, explains that command and runs nothing.
+- `start` without settings names the command that creates them.
+- `uninstall` names the place in T3 Code where you revoke an access as T3 Code does: "Sharing & access".
+- The instructions say to plug in the display before the first check, where the backups are, and what to ask before the project is cloned.
 
 The firmware is the same as in 0.2.0.
 

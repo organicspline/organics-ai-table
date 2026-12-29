@@ -102,7 +102,7 @@ What helps:
 - **[T3 Code](https://t3.codes)** on this Mac. Tested version: 0.1.17.
 - **Node.js 24** or newer, from [nodejs.org](https://nodejs.org).
 - **Apple's Command Line Tools**, for `git` and to build the small app with the display lock: `xcode-select --install`
-- Optional: Tailscale for other computers. For speech an Apple chip, Homebrew and about 3 GB of space.
+- Optional: Tailscale for other computers. For speech an Apple chip, Homebrew and about 3 GB of space. [What it loads](docs/install.md#speech)
 
 The finished firmware is loaded from the [releases](https://github.com/organicspline/organics-ai-table/releases) of this project and checked with a fixed checksum. If you would rather build it yourself, see [docs/firmware.md](docs/firmware.md#building-it-yourself).
 
@@ -111,7 +111,7 @@ The finished firmware is loaded from the [releases](https://github.com/organicsp
 Give this to a coding agent on your Mac:
 
 ```text
-Help me set up https://github.com/organicspline/organics-ai-table on this Mac. Read AGENTS.md and README.md there first, follow the skill table-setup, explain the risks to me, start with "node bridge/table.mjs doctor", and ask me before you install, save or build anything.
+Help me set up https://github.com/organicspline/organics-ai-table on this Mac. First read AGENTS.md and README.md on GitHub and explain the risks to me. Then ask me where the project folder should stay, and clone it there. Follow the skill table-setup, start with "node bridge/table.mjs doctor", and ask me before you install, save or build anything.
 ```
 
 Four steps are yours: accepting the safety notice, writing the firmware, confirming other computers and deleting everything. Each one asks you to type a word in a terminal, or to press a button in a window. An agent should tell you the command and not type the word for you.
@@ -120,7 +120,7 @@ Four steps are yours: accepting the safety notice, writing the firmware, confirm
 
 Short version. Every step with its output and what to do if it fails: [docs/install.md](docs/install.md)
 
-1. Install Apple's Command Line Tools if they are missing: `xcode-select --install`. Then get the project and check your Mac. `doctor` changes nothing.
+1. Open T3 Code and plug in the display. Install Apple's Command Line Tools if they are missing: `xcode-select --install`. Then get the project and check your Mac. `doctor` changes nothing.
 
    ```sh
    git clone https://github.com/organicspline/organics-ai-table.git ~/organics-ai-table
@@ -128,7 +128,7 @@ Short version. Every step with its output and what to do if it fails: [docs/inst
    node bridge/table.mjs doctor
    ```
 
-2. Connect the display and write the firmware. The command loads it, makes a backup of what was on the display and asks before it writes. That takes about 2 to 3 minutes, most of it for the backup.
+2. Write the firmware to the display. The command loads it, makes a backup of what was on the display and asks before it writes. That takes about 2 to 3 minutes, most of it for the backup.
 
    ```sh
    node bridge/table.mjs flash
@@ -225,7 +225,9 @@ This is a hobby project without promised support. You can [open an issue](https:
 
 ## Removing it
 
-Quit the app first. If you want the old firmware back, write it now with `node bridge/table.mjs flash --restore` and the name of the backup. Then run:
+Quit the app first. If you want the old firmware back, write it now with `node bridge/table.mjs flash --restore` and the full path of the backup, its name alone is not enough. The backups are in `~/Library/Application Support/Organics AI Table/backup`. [How to go back](docs/firmware.md#going-back)
+
+Then run:
 
 ```sh
 node bridge/table.mjs uninstall
