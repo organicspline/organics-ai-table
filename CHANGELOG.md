@@ -2,7 +2,7 @@
 
 All notable changes for users. Versions follow [Semantic Versioning](https://semver.org). Before 1.0 a minor version can also change how something works.
 
-## Unreleased
+## 0.2.1 - 2026-12-29
 
 - The button that stops all agents now says how many it stops, for example "Yes, stop all 7". Before, it spoke of a list, which sounded as if you could choose.
 - `--help` after a command, for example `flash --help`, explains that command and runs nothing.
